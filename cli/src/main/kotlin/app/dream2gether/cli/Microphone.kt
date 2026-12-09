@@ -1,5 +1,6 @@
 package app.dream2gether.cli
 
+import app.dream2gether.core.record.Wav
 import java.io.RandomAccessFile
 import java.nio.file.Path
 import java.util.concurrent.LinkedBlockingQueue
@@ -99,21 +100,7 @@ class WavWriter(path: Path, private val sampleRate: Int) : AutoCloseable {
         file.close()
     }
 
-    private fun header(data: Long): ByteArray {
-        val out = ByteArray(HEADER_BYTES)
-        fun ascii(at: Int, s: String) = s.forEachIndexed { i, c -> out[at + i] = c.code.toByte() }
-        fun int32(at: Int, v: Long) = (0..3).forEach { out[at + it] = (v shr (8 * it)).toByte() }
-        fun int16(at: Int, v: Int) = (0..1).forEach { out[at + it] = (v shr (8 * it)).toByte() }
-        ascii(0, "RIFF"); int32(4, 36 + data); ascii(8, "WAVE")
-        ascii(12, "fmt "); int32(16, 16); int16(20, 1); int16(22, 1)
-        int32(24, sampleRate.toLong()); int32(28, sampleRate * 2L); int16(32, 2); int16(34, 16)
-        ascii(36, "data"); int32(40, data)
-        return out
-    }
-
-    private companion object {
-        const val HEADER_BYTES = 44
-    }
+    private fun header(data: Long): ByteArray = Wav.header(sampleRate, data)
 }
 
 /** Lines typed while recording (Enter stops, `x` + Enter throws away), without blocking. */

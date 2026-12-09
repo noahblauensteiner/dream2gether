@@ -203,17 +203,9 @@ object DemoSpace {
         If October had a sound, it would be counting the seconds between lightning and thunder.
     """.trimIndent()
 
-    /** One second of 8 kHz, 16-bit mono silence as a WAV file. */
+    /** [seconds] of 16-bit mono silence as a WAV file. */
     fun silentWav(seconds: Int = 1, sampleRate: Int = 8_000): ByteArray {
-        val dataSize = seconds * sampleRate * 2
-        val out = ByteArray(44 + dataSize)
-        fun ascii(at: Int, s: String) = s.forEachIndexed { i, c -> out[at + i] = c.code.toByte() }
-        fun int32(at: Int, v: Int) = (0..3).forEach { out[at + it] = (v shr (8 * it)).toByte() }
-        fun int16(at: Int, v: Int) = (0..1).forEach { out[at + it] = (v shr (8 * it)).toByte() }
-        ascii(0, "RIFF"); int32(4, 36 + dataSize); ascii(8, "WAVE")
-        ascii(12, "fmt "); int32(16, 16); int16(20, 1); int16(22, 1)
-        int32(24, sampleRate); int32(28, sampleRate * 2); int16(32, 2); int16(34, 16)
-        ascii(36, "data"); int32(40, dataSize)
-        return out
+        val data = seconds * sampleRate * 2
+        return app.dream2gether.core.record.Wav.header(sampleRate, data.toLong()) + ByteArray(data)
     }
 }

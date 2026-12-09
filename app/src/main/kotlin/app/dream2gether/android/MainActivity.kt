@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -190,9 +191,12 @@ private fun ColumnScope.SpaceHome(
     var playing by remember { mutableStateOf<String?>(null) }
     var playError by remember { mutableStateOf<String?>(null) }
     DisposableEffect(Unit) { onDispose { player.stop() } }
+    val jobs by NightJobs.state.collectAsState()
     NightsList(
         nights = summary.nights,
         playing = playing,
+        jobs = jobs,
+        onTranscribe = { night -> NightJobs.transcribe(context, session, night, onDone = onSaved) },
         onPlay = { night ->
             playError = null
             val uri = night.audioPath?.let(session::uriOf)

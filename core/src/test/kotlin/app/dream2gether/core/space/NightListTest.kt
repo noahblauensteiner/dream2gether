@@ -20,6 +20,7 @@ class NightListTest {
         assertEquals("Sam", ramen.recordedBy)
         assertEquals(NightStatus.EXTRACTED, ramen.status)
         assertEquals(listOf("🍜 Ramen from scratch"), ramen.moments)
+        assertEquals(3, ramen.lines)
         assertEquals("audio/2026-10/s-2026-10-07-2250-sam.wav", ramen.audioPath)
         assertTrue(store.exists(ramen.audioPath!!))
     }

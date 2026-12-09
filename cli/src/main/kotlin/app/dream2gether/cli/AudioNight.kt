@@ -2,6 +2,7 @@ package app.dream2gether.cli
 
 import app.dream2gether.core.model.Space
 import app.dream2gether.core.process.NightProcessor
+import app.dream2gether.core.process.TranscriptionHint
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.CliktError
 import kotlinx.datetime.LocalDateTime
@@ -45,8 +46,7 @@ internal class AudioNight(
         val transcript = try {
             audioTools.toWhisperWav(r.file, wav)
             cmd.echo("Transcribing ${minutes(r.seconds)} with ${stt.name}…")
-            val hint = (space.members.map { it.name } + space.glossaryPeople + space.glossaryPlaces).joinToString(", ")
-            stt.transcribe(wav.toString(), space.language, hint.ifBlank { null })
+            stt.transcribe(wav.toString(), space.language, TranscriptionHint.of(space))
         } finally {
             wav.deleteIfExists()
         }

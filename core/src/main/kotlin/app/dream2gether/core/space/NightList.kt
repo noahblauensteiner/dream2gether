@@ -16,6 +16,8 @@ data class NightRow(
     val status: NightStatus,
     /** `🍜 Ramen from scratch`, as linked from the night note. */
     val moments: List<String>,
+    /** Transcript lines so far. */
+    val lines: Int,
     /** Space-relative path of the recording, if it has one. */
     val audioPath: String?,
 )
@@ -38,6 +40,7 @@ object NightList {
                     recordedBy = space?.member(n.recordedBy)?.name ?: n.recordedBy,
                     status = n.status,
                     moments = n.moments.map { it.label },
+                    lines = n.transcript.size,
                     audioPath = n.audioFile?.let { SpaceLayout.audio(n.id, it.substringAfterLast('.')) },
                 )
             }

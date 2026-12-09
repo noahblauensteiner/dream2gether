@@ -23,9 +23,9 @@ class NightsListTest {
 
     private val rows = listOf(
         NightRow(NightId("s-2026-10-07-2250-sam"), "Wed 7 Oct", "22:50", 6, "Sam", NightStatus.EXTRACTED,
-            listOf("🍜 Ramen from scratch"), "audio/2026-10/s-2026-10-07-2250-sam.m4a"),
+            listOf("🍜 Ramen from scratch"), 12, "audio/2026-10/s-2026-10-07-2250-sam.m4a"),
         NightRow(NightId("s-2026-10-08-2310-noah"), "Thu 8 Oct", "23:10", 3, "Noah", NightStatus.RECORDED,
-            emptyList(), "audio/2026-10/s-2026-10-08-2310-noah.m4a"),
+            emptyList(), 0, "audio/2026-10/s-2026-10-08-2310-noah.m4a"),
     )
 
     @Test
@@ -37,6 +37,17 @@ class NightsListTest {
         compose.onNodeWithText("Recorded · not processed yet").assertIsDisplayed()
         compose.onNodeWithContentDescription("Play Thu 8 Oct").performClick()
         assertEquals("s-2026-10-08-2310-noah", played)
+    }
+
+    @Test
+    fun recorded_nights_offer_transcribe_and_show_progress() {
+        var asked: String? = null
+        compose.setContent {
+            NightsList(rows, playing = null, onPlay = {}, jobs = mapOf("s-2026-10-07-2250-sam" to "Transcribing… keep the app open"), onTranscribe = { asked = it.id.value })
+        }
+        compose.onNodeWithText("Transcribing… keep the app open").assertIsDisplayed()
+        compose.onNodeWithText("Transcribe").performClick()
+        assertEquals("s-2026-10-08-2310-noah", asked)
     }
 
     @Test

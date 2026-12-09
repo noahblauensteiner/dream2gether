@@ -2,6 +2,7 @@ package app.dream2gether.cli
 
 import app.dream2gether.core.model.NightId
 import app.dream2gether.core.process.NightReprocessor
+import app.dream2gether.core.process.TranscriptionHint
 import app.dream2gether.core.space.SpaceLayout
 import app.dream2gether.core.space.SpaceReader
 import com.github.ajalt.clikt.core.CliktCommand
@@ -51,8 +52,7 @@ class Reprocess(
                 audioTools.toWhisperWav(store.root.resolve(SpaceLayout.audio(id, audio.substringAfterLast('.'))), wav)
                 echo("Transcribing again with ${stt.name}…")
                 val spaceNote = SpaceReader.space(store)
-                val hint = (spaceNote.members.map { it.name } + spaceNote.glossaryPeople + spaceNote.glossaryPlaces).joinToString(", ")
-                stt.transcribe(wav.toString(), spaceNote.language, hint.ifBlank { null })
+                stt.transcribe(wav.toString(), spaceNote.language, TranscriptionHint.of(spaceNote))
             } finally {
                 wav.deleteIfExists()
             }

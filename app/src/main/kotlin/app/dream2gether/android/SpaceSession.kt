@@ -72,6 +72,12 @@ class SpaceSession(val context: Context) {
         return load()
     }
 
+    /** The open space's files, or null when no folder is chosen. */
+    fun store(): TreeSpaceStore? {
+        val root = prefs.folder?.let { DocumentFile.fromTreeUri(context, it) } ?: return null
+        return TreeSpaceStore(SafDocNode(context.contentResolver, root))
+    }
+
     /** The content URI of a file in the space, e.g. a night's audio, for the media player. */
     fun uriOf(path: String): Uri? {
         val root = prefs.folder?.let { DocumentFile.fromTreeUri(context, it) } ?: return null

@@ -2,6 +2,16 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 17:20 UTC · B-202 m4a → 16 kHz for whisper ✅
+- B-201b CI green.
+- Phone records 44.1 kHz. Whisper wants 16 kHz mono. New converter in `core`:
+  streams in small pieces (30 min night never all in memory), filters high noise so it doesn't fold into speech.
+- Tests: 1 kHz tone stays 1 kHz + same loudness, 11 kHz tone filtered away, piece size no matter, stereo → mono.
+- App: Android decoder (MediaCodec) unpacks m4a → converter → WAV file for whisper.
+- Shared WAV header code now used by demo, Mac recorder and phone. Less copy-paste.
+- 117 tests here + 5 app tests, all green.
+- Next: B-201c "Transcribe" button on phone (decoder + whisper → transcript in night note).
+
 ## 2026-12-09 17:03 UTC · B-201b model import ✅
 - B-201a CI green.
 - App: "Models" → "Add model" → file picker → pick `ggml-….bin` → copied into app's own storage (never space folder).

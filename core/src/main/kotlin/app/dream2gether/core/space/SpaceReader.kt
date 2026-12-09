@@ -21,7 +21,7 @@ object SpaceReader {
         SpaceNote.read(store.readText(SpaceLayout.SPACE_NOTE) ?: throw NotASpace())
 
     fun nights(store: SpaceStore): List<Night> =
-        store.listFiles(SpaceLayout.NIGHTS).filter { it.endsWith(".md") }
+        store.listFiles(SpaceLayout.NIGHTS).filter { it.endsWith(".md") && !ConflictCopies.isCopy(it) }
             .mapNotNull { path -> store.readText(path)?.let { runCatching { NightNote.read(it) }.getOrNull() } }
 
     fun night(store: SpaceStore, id: NightId): Night? =
@@ -32,14 +32,14 @@ object SpaceReader {
 
     /** Ids of moments that some album, project or artwork embeds. */
     fun collectedMomentIds(store: SpaceStore): Set<MomentId> =
-        store.listFiles(SpaceLayout.COLLECTIONS).filter { it.endsWith(".md") }
+        store.listFiles(SpaceLayout.COLLECTIONS).filter { it.endsWith(".md") && !ConflictCopies.isCopy(it) }
             .flatMap { path ->
                 val text = store.readText(path) ?: return@flatMap emptyList()
                 runCatching { CollectionNote.read(path.substringAfterLast('/').removeSuffix(".md"), text).moments }.getOrDefault(emptyList())
             }.toSet()
 
     fun moments(store: SpaceStore): List<Moment> =
-        store.listFiles(SpaceLayout.MOMENTS).filter { it.endsWith(".md") }
+        store.listFiles(SpaceLayout.MOMENTS).filter { it.endsWith(".md") && !ConflictCopies.isCopy(it) }
             .mapNotNull { path -> store.readText(path)?.let { runCatching { MomentNote.read(it) }.getOrNull() } }
 
     /** Moments dated within [days] before [evening], newest first: context for spotting repeats. */

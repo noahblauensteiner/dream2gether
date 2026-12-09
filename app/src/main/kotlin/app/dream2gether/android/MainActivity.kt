@@ -174,9 +174,14 @@ private fun ColumnScope.SpaceHome(
     val member = summary.space.members.firstOrNull { it.id == me }
     var openMoment by rememberSaveable { mutableStateOf<String?>(null) }
     var showCollections by rememberSaveable { mutableStateOf(false) }
+    var showConflicts by rememberSaveable { mutableStateOf(false) }
     val momentId = openMoment
     if (momentId != null) {
         MomentScreen(session, MomentId(momentId), me = member?.name ?: "Me", onBack = { openMoment = null; onSaved() })
+        return
+    }
+    if (showConflicts) {
+        ConflictsScreen(session, onBack = { showConflicts = false; onSaved() })
         return
     }
     if (showCollections) {
@@ -209,6 +214,12 @@ private fun ColumnScope.SpaceHome(
     val jobs by NightJobs.state.collectAsState()
     val changes by NightJobs.changes.collectAsState()
     LaunchedEffect(changes) { if (changes > 0) onSaved() }
+    if (summary.conflicts > 0) {
+        val n = summary.conflicts
+        TextButton(onClick = { showConflicts = true }) {
+            Text("⚠️ ${if (n == 1) "1 note was" else "$n notes were"} changed on both phones: pick which to keep", color = Color(0xFFE9C46A))
+        }
+    }
     summary.lastNight?.let {
         LastNightCard(it)
         Spacer(Modifier.height(12.dp))

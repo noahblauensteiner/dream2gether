@@ -258,9 +258,12 @@ moment text copied in, plain Markdown links, photos and voice clips in the bundl
     files" so edited notes aren't overwritten by older copies; FreeFileSync or `rsync --update`
     do this.
 - **Later: Syncthing**, the same folder synced automatically between phones and laptop.
-- **Same file edited on two devices.** Whichever way it syncs, a duplicate or conflict copy can
-  appear. The app spots it and asks *"Two versions of 'Ramen from scratch'. Keep which?"*.
-  Because every moment has its own file, this is rare.
+- **Same file edited on two devices.** Syncthing keeps the newer change in place and saves the
+  other as `name.sync-conflict-YYYYMMDD-HHMMSS-DEVICE.md` next to it. The app (and `d2g`)
+  ignore those copies when reading, so nothing shows up twice. The app's home screen says
+  *"1 note was changed on both phones"* and shows what differs; you keep one version and the
+  other is deleted. Only notes are checked: recordings and photos are written once. Because
+  every moment has its own file, this is rare.
 
 ## Obsidian starter kit
 

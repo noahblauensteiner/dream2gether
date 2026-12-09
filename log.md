@@ -2,6 +2,17 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:42 UTC · B-306 sync conflicts ✅
+
+- Both phones change same note before sync → Syncthing makes `x.sync-conflict-…md` copy.
+- App + `d2g` now skip those copies when reading. No double moments.
+- Home: "⚠️ 1 note was changed on both phones" → screen shows lines that differ (− here, + other).
+- Tap **Keep − (in place)** or **Keep + (9 Dec 18:34)**. Other one deleted.
+- Only note folders checked (fast). Audio/photos never conflict: written once.
+- Tests: core/cli 142 green (+3). App conflict-screen tests on CI.
+- CI: B-301…B-303 push ✅ both jobs.
+- Next: B-307 share a moment as a card.
+
 ## 2026-12-09 18:39 UTC · B-305 collections ✅
 
 - Moment screen: **📚 Add to…** → tap album to put in (✓) / take out. Type name → new album, moment in it.

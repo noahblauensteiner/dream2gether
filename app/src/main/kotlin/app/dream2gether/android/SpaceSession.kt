@@ -8,6 +8,7 @@ import app.dream2gether.core.model.Member
 import app.dream2gether.core.model.Space
 import app.dream2gether.core.space.SpaceInit
 import app.dream2gether.core.process.NightQueue
+import app.dream2gether.core.space.ConflictCopies
 import app.dream2gether.core.space.LastNight
 import app.dream2gether.core.space.NightList
 import app.dream2gether.core.space.NightRow
@@ -25,6 +26,8 @@ data class SpaceSummary(
     val moments: Int,
     val pending: Int = 0,
     val lastNight: LastNight? = null,
+    /** Notes changed on both phones before a sync ([ConflictCopies]). */
+    val conflicts: Int = 0,
 )
 
 /** Opening, creating and remembering the space folder. All calls do file I/O: keep them off the main thread. */
@@ -70,6 +73,7 @@ class SpaceSession(val context: Context) {
                 NightQueue.pending(nights, me, ThisPhone.device(), models.speech() != null, models.language() != null).size
             } ?: 0,
             lastNight = LastNight.of(nights, java.time.LocalDateTime.now().toKotlinLocalDateTime()),
+            conflicts = ConflictCopies.find(store).size,
         )
         return State.Open(folder, summary)
     }

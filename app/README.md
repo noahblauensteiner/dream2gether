@@ -44,6 +44,9 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   note, so it's the same in Obsidian. Boards (`.canvas`) are listed too: **Open in Obsidian**
   opens them in the Obsidian app, if it's on the phone (the vault name is the space folder's
   name).
+- **Changed on both phones.** If Syncthing finds a note changed on both phones before they
+  synced, it keeps a second copy. The home screen then says so; tap it to see the lines that
+  differ and keep one version.
 - **Last night.** In the morning a card at the top shows last night's moments (all recordings
   of that evening together), or that it's still processing. When the overnight run finds
   moments, a silent notification says so; the lock screen only shows that they're ready.

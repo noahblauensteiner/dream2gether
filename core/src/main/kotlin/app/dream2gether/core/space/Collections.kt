@@ -17,7 +17,7 @@ class Collections(private val store: SpaceStore) {
     /** Newest-looking first is no use here: sorted by title, as people find them. */
     fun list(): List<Collection> =
         store.listFiles(SpaceLayout.COLLECTIONS)
-            .filter { it.endsWith(".md") && it.count { c -> c == '/' } == 1 }
+            .filter { it.endsWith(".md") && it.count { c -> c == '/' } == 1 && !ConflictCopies.isCopy(it) }
             .mapNotNull { path ->
                 val name = path.substringAfterLast('/').removeSuffix(".md")
                 store.readText(path)?.let { runCatching { CollectionNote.read(name, it) }.getOrNull() }
@@ -25,7 +25,7 @@ class Collections(private val store: SpaceStore) {
             .sortedBy { it.title.lowercase() }
 
     /** `collections/october-board.canvas` and friends. */
-    fun canvases(): List<String> = store.listFiles(SpaceLayout.COLLECTIONS).filter { it.endsWith(".canvas") }.sorted()
+    fun canvases(): List<String> = store.listFiles(SpaceLayout.COLLECTIONS).filter { it.endsWith(".canvas") && !ConflictCopies.isCopy(it) }.sorted()
 
     fun get(fileName: String): Collection =
         store.readText(SpaceLayout.collection(fileName))?.let { CollectionNote.read(fileName, it) } ?: throw NoSuchCollection(fileName)

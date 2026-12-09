@@ -62,9 +62,10 @@ class BackupViewTest {
                 BackupView("y", BackupState.Failed("disk full"), onBackup = {})
             }
         }
-        compose.onNodeWithText("Sealing… 3 / 40 files").assertIsDisplayed()
-        compose.onNodeWithText("✅ Backed up 40 files to dream2gether-backup-2026-12-09.d2g").assertIsDisplayed()
-        compose.onNodeWithText("Backup failed: disk full").assertIsDisplayed()
+        // Three screens stacked are taller than the test screen: check they're there, not on screen.
+        compose.onNodeWithText("Sealing… 3 / 40 files").assertExists()
+        compose.onNodeWithText("✅ Backed up 40 files to dream2gether-backup-2026-12-09.d2g").assertExists()
+        compose.onNodeWithText("Backup failed: disk full").assertExists()
     }
 
     @Test

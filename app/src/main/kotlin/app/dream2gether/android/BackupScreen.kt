@@ -5,6 +5,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -115,7 +117,7 @@ fun ColumnScope.BackupScreen(session: SpaceSession, onBack: () -> Unit) {
 fun BackupView(lastLabel: String, state: BackupState, onBackup: (CharArray) -> Unit) {
     var first by remember { mutableStateOf("") }
     var again by remember { mutableStateOf("") }
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text("🔐 Encrypted backup", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         Text(lastLabel, color = Soft.copy(alpha = 0.7f), fontSize = 13.sp)
         Spacer(Modifier.height(12.dp))

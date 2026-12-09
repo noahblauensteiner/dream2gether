@@ -3,13 +3,28 @@
 V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls in the shared
 `core` from the main build, so the Mac CLI and the phone run the same code.
 
+**What it does so far**
+
+- **Space folder.** Pick it, then create a new space or open an existing one, and say who's
+  holding the phone.
+- **Record.** Tap the big button. Recording runs as a foreground service with a notification,
+  so it keeps going with the screen off. Tap again (or **Stop** in the notification) to end
+  it. It also stops by itself after a few quiet minutes or at 30 minutes. Long-press while
+  recording to throw it away.
+- **Saving.** The recording goes into the space as `audio/…/s-….m4a` plus a night note marked
+  `status: recorded`. Until that has worked, it waits in app-private storage and the app
+  retries every time it opens, so a missing folder or a crash never loses a night.
+- **Processing** (transcription and moments) comes in M2. For now, copy the space to the Mac
+  and run `d2g reprocess <night> --retranscribe`.
+
 **Privacy, enforced at build time**
 
+- The app asks only for the microphone, the foreground service and notifications.
 - The manifest removes `INTERNET` and `ACCESS_NETWORK_STATE`, even if a library asks for them.
 - Backups are off, and the data-extraction rules exclude everything: no Google cloud backup and
   no device-to-device copy.
-- `checkDebugPrivacy` and `checkReleasePrivacy` fail the build if the merged manifest ever asks
-  for the network or turns backups on. They run as part of `check`.
+- `checkDebugPrivacy` and `checkReleasePrivacy` fail the build if the merged manifest asks for
+  any permission outside that allow-list, or turns backups on. They run as part of `check`.
 
 ## Get the APK
 

@@ -2,6 +2,21 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 15:52 UTC · B-103 recorder + B-104 save to space ✅
+- B-102 CI green.
+- Phone records now: big button. Tap = start/stop. Long-press while recording = throw away.
+- Runs as microphone service + notification (with Stop) → works with screen off.
+- Same auto-stop brain as Mac: 3 min quiet, 30 min cap.
+- Saved into space: `audio/…m4a` + night note `status: recorded`. Not yet processed (M2).
+- Never lost: recording waits in app-private storage until space has it. Retry every app open.
+- Permissions now allow-list only: microphone, foreground service, notifications. Anything else → build fails.
+- 103 tests green. App build + lint green on GitHub, no warnings.
+- **Try on phone:**
+  1. New APK from Actions, install, open your space, pick who you are
+  2. Tap Record, allow mic, talk 30 s, lock screen, unlock, tap stop
+  3. Copy folder to Mac → `d2g reprocess <night id> --space … --retranscribe` → moments in Obsidian
+- Next: B-105 list of nights + playback in app.
+
 ## 2026-12-09 15:34 UTC · B-102 space folder on phone ✅
 - B-101 CI green.
 - App: "Choose folder" → system folder picker → app keeps access after restart.

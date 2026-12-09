@@ -26,7 +26,12 @@ import app.dream2gether.core.model.Segment
 import app.dream2gether.core.model.Space
 import app.dream2gether.core.notes.CollectionNote
 import app.dream2gether.core.notes.MomentNote
+import app.dream2gether.core.notes.MonthNote
+import app.dream2gether.core.notes.MonthPage
 import app.dream2gether.core.notes.NightNote
+import app.dream2gether.core.model.Fingerprint
+import app.dream2gether.core.recap.MonthStats
+import app.dream2gether.core.recap.YearMonthKey
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.UtcOffset
@@ -168,7 +173,35 @@ object DemoSpace {
             moments = listOf(MomentId("m-2026-10-03-chestnuts-p8nc"), MomentId("m-2026-10-07-ramen-n9qe")),
         )
         store.writeText(SpaceLayout.collection(food.fileName), CollectionNote.write(food))
+
+        val october = YearMonthKey(2026, 10)
+        val page = MonthPage(
+            period = october,
+            title = DEMO_TITLE,
+            emoji = "🎃",
+            journal = DEMO_JOURNAL,
+            generatedHash = Fingerprint.of(DEMO_TITLE, "🎃", DEMO_JOURNAL),
+            llmModel = "demo",
+            promptVersion = "demo",
+        )
+        val stats = MonthStats.compute(october, SpaceReader.nights(store), SpaceReader.moments(store))
+        store.writeText(SpaceLayout.monthNote(october.toString()), MonthNote.write(page, stats, space))
     }
+
+    private const val DEMO_TITLE = "October: Chestnuts, Storms & a Very Brave Spider"
+
+    private val DEMO_JOURNAL = """
+        October started with wet leaves and office shoes on the riverside path and ended with a
+        pumpkin spider winning a costume contest. In between we ate hot chestnuts on the market
+        bench, made a ramen that took six hours and was worth every minute, and watched a storm with
+        all the lights off.
+
+        It was a month of firsts, too: Alex topped a yellow route at our very first bouldering
+        session, and Grandma Rosi told us a brand-new family legend about a dance and a stolen
+        bicycle. Pepper the dog finally decided Alex is fine after all.
+
+        If October had a sound, it would be counting the seconds between lightning and thunder.
+    """.trimIndent()
 
     /** One second of 8 kHz, 16-bit mono silence as a WAV file. */
     fun silentWav(seconds: Int = 1, sampleRate: Int = 8_000): ByteArray {

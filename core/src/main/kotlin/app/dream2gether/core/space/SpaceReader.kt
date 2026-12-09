@@ -1,8 +1,10 @@
 package app.dream2gether.core.space
 
 import app.dream2gether.core.model.Moment
+import app.dream2gether.core.model.Night
 import app.dream2gether.core.model.Space
 import app.dream2gether.core.notes.MomentNote
+import app.dream2gether.core.notes.NightNote
 import app.dream2gether.core.notes.SpaceNote
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -14,6 +16,10 @@ object SpaceReader {
 
     fun space(store: SpaceStore): Space =
         SpaceNote.read(store.readText(SpaceLayout.SPACE_NOTE) ?: throw NotASpace())
+
+    fun nights(store: SpaceStore): List<Night> =
+        store.listFiles(SpaceLayout.NIGHTS).filter { it.endsWith(".md") }
+            .mapNotNull { path -> store.readText(path)?.let { runCatching { NightNote.read(it) }.getOrNull() } }
 
     fun moments(store: SpaceStore): List<Moment> =
         store.listFiles(SpaceLayout.MOMENTS).filter { it.endsWith(".md") }

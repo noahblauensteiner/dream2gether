@@ -2,6 +2,23 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 14:14 UTC · B-024 month recap page ✅ (+ B-401, B-402)
+- B-023 CI green.
+- `d2g recap 2026-10`: writes `months/2026-10.md`. AI writes title + journal. Code counts all numbers.
+- Page has: journal, ⭐ highlights, calendar with emoji per day, numbers (nights, streak, podium,
+  people, places, firsts, quote), all moments by week.
+- Your edits to title/journal stay forever. `--rewrite` = AI writes again. `--no-ai` = numbers only.
+- Private moments: counted, never shown, never sent to AI.
+- Demo now has October page too → look without any model.
+- 82 tests green.
+- **Try on Mac:**
+  1. `git pull`, `./gradlew :cli:installDist`
+  2. Fresh demo: `rm -rf ~/dream2gether-demo && d2g demo ~/dream2gether-demo` → Obsidian → `months/2026-10.md`
+  3. Your space: `d2g recap 2026-12 --space ~/dream2gether-space` (needs `D2G_LLM_HF`)
+  4. Edit journal in Obsidian, run recap again → your words stay?
+- Mac epic: all 5 done ✅. Waiting on you: B-012 model test, B-013 Obsidian look.
+- Next: B-025 re-process a night.
+
 ## 2026-12-09 13:58 UTC · B-023 record on Mac ✅
 - B-022 CI green.
 - `d2g record --by noah`: Mac mic → 48 kHz wav → m4a → same path as `process`.

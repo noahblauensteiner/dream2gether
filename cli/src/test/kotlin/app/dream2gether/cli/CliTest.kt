@@ -96,3 +96,27 @@ class ProcessTranscriptTest {
         assertContains(r.output, "--hf ggml-org/gemma-3-12b-it-GGUF")
     }
 }
+
+class RecapCommandTest {
+    @Test
+    fun `recap on the demo keeps its words without a model`() {
+        val dir = Files.createTempDirectory("d2g").resolve("demo")
+        d2g().test(listOf("demo", dir.toString()))
+        val r = d2g().test(listOf("recap", "2026-10", "--space", dir.toString(), "--no-ai"))
+        assertEquals(0, r.statusCode, r.output)
+        assertContains(r.output, "🎃 October: Chestnuts, Storms & a Very Brave Spider")
+        assertContains(r.output, "Numbers refreshed")
+        assertContains(dir.resolve("months/2026-10.md").readText(), "October started with wet leaves")
+    }
+
+    @Test
+    fun `recap asks for a model or --no-ai`() {
+        val dir = Files.createTempDirectory("d2g").resolve("demo")
+        d2g().test(listOf("demo", dir.toString()))
+        val r = d2g().test(listOf("recap", "2026-10", "--space", dir.toString()), envvars = emptyMap())
+        assertNotEquals(0, r.statusCode)
+        assertContains(r.output, "--no-ai")
+        val bad = d2g().test(listOf("recap", "October", "--space", dir.toString(), "--no-ai"))
+        assertContains(bad.output, "YYYY-MM")
+    }
+}

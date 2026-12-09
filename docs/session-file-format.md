@@ -220,9 +220,22 @@ Everything we loved eating this year.
 
 ## Month note
 
-`months/2026-10.md` holds the month's title, the generated stats (as properties), the journal
-text (yours to edit), the highlights, and embeds of the month's moments. In Obsidian it's a
-live page.
+`months/2026-10.md` is the month's page, written by `d2g recap`:
+
+- **Properties:** `period`, `title`, `emoji`, the counted stats (`nights_recorded`,
+  `moments`, `moments_private`, `longest_streak_nights`, `firsts`, `photos`, `top_categories`),
+  plus `generated_hash`, `llm_model` and `prompt_version`.
+- **Sections:** `## Journal` (yours to edit), `## Highlights` (starred moments), `## Calendar`
+  (a Monday-first table: each day shows its first moment's emoji, or 🌙 for a recording without
+  moments), `## The month in numbers`, and `## Moments` (embeds grouped under
+  `### Week 41 · 5–11 Oct`).
+- **Re-runs.** The numbers and lists are regenerated on every run. The title, emoji and journal
+  are rewritten only while `generated_hash` still matches them, meaning nobody edited them.
+  Sections you add yourself are kept.
+- **Private moments** are only counted (`moments_private`): never listed, never sent to the
+  model.
+
+In Obsidian it's a live page.
 
 **Export** renders it into the self-contained [handover format](journal-handover-format.md):
 moment text copied in, plain Markdown links, photos and voice clips in the bundle.

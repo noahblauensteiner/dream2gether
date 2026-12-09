@@ -86,6 +86,7 @@ fun d2g(
     ProcessTranscript(openModel),
     ProcessAudio(openModel, openStt, audioTools),
     Record(openModel, openStt, audioTools, microphone, keys),
+    Recap(openModel),
 )
 
 fun main(args: Array<String>) = d2g().main(args)

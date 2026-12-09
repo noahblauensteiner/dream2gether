@@ -114,6 +114,26 @@ d2g record --space ~/dream2gether-space --by noah
 - **Background noise.** A fan or rain doesn't count as talking: anything that never pauses
   becomes the room's quiet level after about 20 seconds.
 
+## Month recap page
+
+```sh
+d2g recap 2026-10 --space ~/dream2gether-space
+```
+
+This writes `months/2026-10.md`, a page that's live in Obsidian:
+
+- a title and a journal written by the local model, from that month's non-private moments;
+- highlights (your ⭐ moments);
+- a calendar with each day's emoji;
+- the month in numbers: nights, streak, category podium, people, places, firsts, quote;
+- every moment of the month, embedded week by week.
+
+- **Your edits stay.** Edit the title or journal in Obsidian and later runs keep your words;
+  only the numbers and lists refresh. `--rewrite` lets the model write them again.
+- **No model needed for numbers.** `--no-ai` refreshes only the numbers and keeps the words.
+- **Try it on the demo first:** `d2g recap 2026-10 --space ~/dream2gether-demo --no-ai`.
+  The demo already has an October page.
+
 ## Commands
 
 | Command | What it does |
@@ -123,4 +143,5 @@ d2g record --space ~/dream2gether-space --by noah
 | `d2g process-transcript FILE --by id [--at …] [--space DIR]` | Typed chat → night note + moment notes |
 | `d2g process FILE --by id [--at …] [--space DIR]` | Recording → night with audio, transcript and moments |
 | `d2g record --by id [--space DIR]` | Record from the Mac's microphone, then process |
+| `d2g recap [YYYY-MM] [--no-ai] [--rewrite] [--space DIR]` | Write or refresh the month page |
 | `d2g --help` | All commands and options |

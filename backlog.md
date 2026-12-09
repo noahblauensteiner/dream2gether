@@ -76,7 +76,7 @@ are folded in here.
 | B-305 | Collections: "Add to…", reorder, list canvases (open in Obsidian) | ✅ |
 | B-306 | Detect conflict copies and ask which version to keep | ✅ |
 | B-307 | Share a moment as a card | ✅ |
-| B-308 | Merge two moments | ⬜ |
+| B-308 | Merge two moments | ✅ |
 
 ## V1: M4 Recap & export
 

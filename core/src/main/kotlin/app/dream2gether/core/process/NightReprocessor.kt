@@ -115,9 +115,10 @@ class NightReprocessor(
         return Result(updated, kept, refreshed, added, gone.map { it.id })
     }
 
-    /** Same title, or overlapping stretches of the recording. */
+    /** Same title (or one merged into the other), or overlapping stretches of the recording. */
     private fun sameThing(a: Moment, b: Moment): Boolean {
-        if (slugify(a.title) == slugify(b.title)) return true
+        val titles = { m: Moment -> (m.merged + m.title).map(::slugify).toSet() }
+        if (titles(a).intersect(titles(b)).isNotEmpty()) return true
         val (af, at) = a.audioFromMs to a.audioToMs
         val (bf, bt) = b.audioFromMs to b.audioToMs
         return af != null && at != null && bf != null && bt != null && af < bt && bf < at

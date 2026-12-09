@@ -53,6 +53,7 @@ import app.dream2gether.core.space.Collections
 import app.dream2gether.core.space.HearIt
 import app.dream2gether.core.space.Highlight
 import app.dream2gether.core.space.MomentEdits
+import app.dream2gether.core.space.MomentMerge
 import app.dream2gether.core.space.SpaceLayout
 import app.dream2gether.core.space.ShareCard
 import app.dream2gether.core.space.SpaceReader
@@ -122,6 +123,21 @@ fun ColumnScope.MomentScreen(session: SpaceSession, id: MomentId, me: String, on
     }
     LaunchedEffect(id) { collect {} }
 
+    // 🔗 Merge: other moments of the same night first, then the nearest by date.
+    var candidates by remember { mutableStateOf<List<Pair<MomentId, String>>>(emptyList()) }
+    LaunchedEffect(moment?.id, moment?.merged) {
+        val m = moment ?: return@LaunchedEffect
+        candidates = withContext(Dispatchers.IO) {
+            runCatching {
+                val store = session.store() ?: return@runCatching emptyList()
+                SpaceReader.moments(store).filter { it.id != m.id }
+                    .sortedWith(compareBy<Moment>({ it.night != m.night }, { o -> daysApart(o.date, m.date) }))
+                    .take(MAX_CANDIDATES)
+                    .map { it.id to "${it.emoji} ${it.title}" }
+            }.getOrDefault(emptyList())
+        }
+    }
+
     var hear by remember { mutableStateOf<Pair<Uri, HearIt.Window>?>(null) }
     LaunchedEffect(moment?.audioFromMs, moment?.audioToMs) {
         val m = moment ?: return@LaunchedEffect
@@ -174,6 +190,15 @@ fun ColumnScope.MomentScreen(session: SpaceSession, id: MomentId, me: String, on
                 }.onFailure { e -> problem = e.message ?: e.toString() }
             }
         },
+        mergeCandidates = candidates,
+        onMerge = { other ->
+            change { edits ->
+                val store = session.store() ?: error("Choose the space folder again")
+                MomentMerge(store).merge(id, other)
+                edits.load(id)
+            }
+            collect {}
+        },
         hearIt = hear?.second?.label,
         hearing = hearing,
         onHear = {
@@ -201,6 +226,8 @@ fun MomentView(
     hearing: Boolean = false,
     onHear: () -> Unit = {},
     onShare: () -> Unit = {},
+    mergeCandidates: List<Pair<MomentId, String>> = emptyList(),
+    onMerge: (MomentId) -> Unit = {},
     collections: List<Pair<String, String>> = emptyList(),
     inCollections: Set<String> = emptySet(),
     onToggleCollection: (String) -> Unit = {},
@@ -274,6 +301,23 @@ fun MomentView(
             OutlinedTextField(newTitle, { newTitle = it }, label = { Text("New collection") }, singleLine = true, modifier = Modifier.weight(1f))
             TextButton(enabled = newTitle.isNotBlank(), onClick = { onNewCollection(newTitle) }) { Text("Create") }
         }
+        if (mergeCandidates.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            var picking by remember(moment.id) { mutableStateOf(false) }
+            var chosen by remember(moment.id, moment.merged) { mutableStateOf<Pair<MomentId, String>?>(null) }
+            TextButton(onClick = { picking = !picking; chosen = null }) { Text("🔗 Merge with another moment…") }
+            val pick = chosen
+            if (pick != null) {
+                Text("Merge “${pick.second}” into this one? Its story, photos and comments come along, then it's deleted.",
+                    color = Soft, fontSize = 13.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { onMerge(pick.first); chosen = null; picking = false }) { Text("Merge") }
+                    TextButton(onClick = { chosen = null }) { Text("Cancel") }
+                }
+            } else if (picking) {
+                mergeCandidates.forEach { c -> TextButton(onClick = { chosen = c }) { Text(c.second, fontSize = 13.sp) } }
+            }
+        }
         Spacer(Modifier.height(16.dp))
         Text("💬 Comments", color = Soft, fontSize = 15.sp)
         moment.comments.forEach { c ->
@@ -294,3 +338,7 @@ private fun details(m: Moment): String = listOfNotNull(
 ).joinToString(" · ")
 
 private const val MAX_PHOTOS = 10
+private const val MAX_CANDIDATES = 12
+
+private fun daysApart(a: kotlinx.datetime.LocalDate?, b: kotlinx.datetime.LocalDate?): Long =
+    if (a == null || b == null) Long.MAX_VALUE else kotlin.math.abs(a.toEpochDays().toLong() - b.toEpochDays().toLong())

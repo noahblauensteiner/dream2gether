@@ -42,6 +42,9 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   a picture of the moment (emoji, title, date, story, its first photo) and opens the share
   sheet with it and a text version; nothing leaves the phone unless you pick an app there.
   🙈 private moments can't be shared. Comments and the transcript never go on the card.
+  **🔗 Merge with another moment…** joins two moments that are really one (same night first):
+  this one stays and takes in the other's story, photos, comments, ⭐ and albums; the other note
+  is deleted, and re-processing the night won't bring it back.
 - **Collections.** The **Collections** button lists albums, projects and artworks. Open one to
   move moments ↑ ↓ or take them out (✕); the order is the order of the `![[…]]` lines in the
   note, so it's the same in Obsidian. Boards (`.canvas`) are listed too: **Open in Obsidian**

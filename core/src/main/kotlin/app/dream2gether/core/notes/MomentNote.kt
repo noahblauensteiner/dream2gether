@@ -17,7 +17,7 @@ object MomentNote {
     private val KNOWN = setOf(
         "type", "schema", "id", "title", "emoji", "date", "date_end", "date_confidence", "who",
         "categories", "places", "people", "first_time", "star", "private", "night", "audio_from",
-        "audio_to", "photo_hint", "generated_hash", "cover", "tags",
+        "audio_to", "photo_hint", "merged", "generated_hash", "cover", "tags",
     )
     private val PHOTO = Regex("""^!\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]$""")
     private val COMMENT_HEAD = Regex("""^>\s*\[!comment\][+-]?\s*(.*)$""", RegexOption.IGNORE_CASE)
@@ -43,7 +43,8 @@ object MomentNote {
             .string("audio_from", m.audioFromMs?.let(::formatClock))
             .string("audio_to", m.audioToMs?.let(::formatClock))
             .string("photo_hint", m.photoHint)
-            .string("generated_hash", m.generatedHash)
+        if (m.merged.isNotEmpty()) fm.list("merged", m.merged)
+        fm.string("generated_hash", m.generatedHash)
             .string("cover", cover(m))
             .list("tags", listOf("moment"))
         m.extras.properties.forEach { (k, v) -> fm.value(k, v) }
@@ -131,6 +132,7 @@ object MomentNote {
             audioToMs = fm.string("audio_to")?.let(::parseClock),
             photoHint = fm.string("photo_hint"),
             generatedHash = fm.string("generated_hash"),
+            merged = fm.list("merged"),
             story = story.joinToString("\n\n"),
             quote = quote,
             photos = photos,

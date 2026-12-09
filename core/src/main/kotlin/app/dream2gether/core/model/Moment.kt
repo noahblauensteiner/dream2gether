@@ -26,6 +26,8 @@ data class Moment(
     val quote: String? = null,
     val photos: List<String> = emptyList(),
     val comments: List<Comment> = emptyList(),
+    /** Titles of moments merged into this one, so re-processing doesn't bring them back. */
+    val merged: List<String> = emptyList(),
     val extras: NoteExtras = NoteExtras.NONE,
 ) {
     companion object {

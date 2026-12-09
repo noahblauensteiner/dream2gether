@@ -113,6 +113,21 @@ class MomentViewTest {
     }
 
     @Test
+    fun merging_asks_first() {
+        var merged: MomentId? = null
+        val soup = MomentId("m-2026-10-07-soup-ab12")
+        compose.setContent {
+            MomentView(ramen, onStar = {}, onPrivate = {}, onSave = { _, _, _ -> }, onComment = {},
+                mergeCandidates = listOf(soup to "🍲 Soup night"), onMerge = { merged = it })
+        }
+        compose.onNodeWithText("🔗 Merge with another moment…").performScrollTo().performClick()
+        compose.onNodeWithText("🍲 Soup night").performScrollTo().performClick()
+        assertEquals(null, merged, "not before saying yes")
+        compose.onNodeWithText("Merge").performScrollTo().performClick()
+        assertEquals(soup, merged)
+    }
+
+    @Test
     fun save_is_enabled_once_something_changed() {
         var saved: Triple<String, String, String>? = null
         compose.setContent { MomentView(ramen, onStar = {}, onPrivate = {}, onSave = { t, e, s -> saved = Triple(t, e, s) }, onComment = {}) }

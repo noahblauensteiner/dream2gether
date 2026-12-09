@@ -187,13 +187,15 @@ because the table was still covered in flour.
 | Categories | `categories` list ([keys](concept.md#categories)) | chips | properties panel; Bases views can filter on it |
 | Photos | `![[photo]]` embeds | 📷 add | drag an image in |
 | Hear it | `audio_from` / `audio_to` into the night's audio | ▶️ plays that stretch | open the night note's player |
+| Merge | the kept note takes in the other; `merged:` lists the titles it took in | 🔗 merge with… | edit by hand |
 
 **Re-processing never clobbers your edits.**
 - `generated_hash` is a hash of the moment as the app wrote it.
 - When a night is re-processed (better model, new language), the app replaces only moment notes
   whose content still matches that hash, meaning nobody touched them.
 - **Edited** moments stay exactly as they are, and a new moment about the same thing (same title,
-  or an overlapping stretch of the recording) is dropped in their favour.
+  a title listed in its `merged:`, or an overlapping stretch of the recording) is dropped in
+  their favour.
 - A **refreshed** moment keeps its old id, so albums and boards still link to it. It also keeps
   its ⭐, 🙈, photos and comments. Those don't count as edits.
 - An untouched moment the model no longer finds is removed, unless it's starred, private, has

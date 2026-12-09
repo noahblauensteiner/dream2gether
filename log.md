@@ -2,6 +2,15 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:47 UTC · B-308 merge two moments ✅ · M3 done
+
+- Moment screen: **🔗 Merge with another moment…** → pick one (same night first, then nearest date) → asks → Merge.
+- This one stays: gets other's story, quote, photos, comments, people, places, ⭐. 🙈 wins if either private.
+- Same night: ▶️ stretch grows to cover both. Albums now point to the kept one (once). Other note deleted.
+- New `merged:` list in the note (titles taken in). Re-run of the night won't bring the other back (found in test).
+- Tests: core/cli 146 green (+2). App merge test on CI.
+- M3 all ✅ (B-301…B-308). Next: M4 B-403.
+
 ## 2026-12-09 18:44 UTC · B-307 share a moment as a card ✅
 
 - Moment screen: **📤 Share as a card** → picture 1080×1350 (emoji, title, date, story, first photo) + text.

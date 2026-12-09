@@ -2,6 +2,21 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 15:34 UTC · B-102 space folder on phone ✅
+- B-101 CI green.
+- App: "Choose folder" → system folder picker → app keeps access after restart.
+- Empty folder → form: your name, partner name, space name → makes same vault as `d2g init-space`
+  (space.md, folders, Obsidian dashboard).
+- Folder with space.md → opens it: name, nights, moments. Then "Who's holding this phone?" → remembered.
+- File logic lives in `core` (tree store), tested on plain computer. Phone part just thin adapter.
+- 99 tests green here. App builds green on GitHub, no warnings.
+- **Try on phone:**
+  1. New APK: GitHub → Actions → latest CI run → Artifacts → `dream2gether-debug-apk`
+  2. Install, open, Choose folder → make `Documents/dream2gether-space`
+  3. Create space. Copy folder to Mac (USB), open in Obsidian → dashboard there?
+  4. Or other way: copy your Mac demo vault to phone, open it → shows 12 nights?
+- Next: B-103 recorder on phone.
+
 ## 2026-12-09 15:16 UTC · B-101 Android app skeleton ✅
 - B-010 CI green.
 - Cloud box can't reach Google's Android downloads. So app = own Gradle build in `app/`, GitHub builds it.

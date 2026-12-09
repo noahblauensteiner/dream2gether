@@ -7,13 +7,15 @@ import androidx.documentfile.provider.DocumentFile
 import app.dream2gether.core.model.Member
 import app.dream2gether.core.model.Space
 import app.dream2gether.core.space.SpaceInit
+import app.dream2gether.core.space.NightList
+import app.dream2gether.core.space.NightRow
 import app.dream2gether.core.space.SpaceLayout
 import app.dream2gether.core.space.SpaceReader
 import app.dream2gether.core.space.TreeSpaceStore
 import java.time.ZoneId
 
 /** What the home screen shows once a space is open. */
-data class SpaceSummary(val space: Space, val nights: Int, val moments: Int)
+data class SpaceSummary(val space: Space, val nights: List<NightRow>, val moments: Int)
 
 /** Opening, creating and remembering the space folder. All calls do file I/O: keep them off the main thread. */
 class SpaceSession(val context: Context) {
@@ -50,7 +52,7 @@ class SpaceSession(val context: Context) {
         }
         val summary = SpaceSummary(
             space = SpaceReader.space(store),
-            nights = SpaceReader.nights(store).size,
+            nights = NightList.build(store),
             moments = SpaceReader.moments(store).size,
         )
         return State.Open(folder, summary)
@@ -68,6 +70,12 @@ class SpaceSession(val context: Context) {
         SpaceInit.create(TreeSpaceStore(SafDocNode(context.contentResolver, root)), space)
         prefs.me = me.id
         return load()
+    }
+
+    /** The content URI of a file in the space, e.g. a night's audio, for the media player. */
+    fun uriOf(path: String): Uri? {
+        val root = prefs.folder?.let { DocumentFile.fromTreeUri(context, it) } ?: return null
+        return path.split('/').filter { it.isNotEmpty() }.fold(root as DocumentFile?) { dir, name -> dir?.findFile(name) }?.uri
     }
 
     fun forget() {

@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,9 +33,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,19 +78,22 @@ fun App(session: SpaceSession) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) run { session.choose(uri) }
     }
-    LaunchedEffect(Unit) {
-        // Recordings that couldn't be saved last time (folder gone, crash) go in first.
-        withContext(Dispatchers.IO) { PendingRecordings.saveAll(session.context) }
-        run { session.load() }
+    // Every time the app comes back to the screen: save waiting recordings, then re-read the
+    // folder, which may have changed (copied over from the Mac, edited in Obsidian).
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        scope.launch {
+            withContext(Dispatchers.IO) { PendingRecordings.saveAll(session.context) }
+            run { session.load() }
+        }
     }
 
     MaterialTheme(colorScheme = Night) {
         Column(
-            modifier = Modifier.fillMaxSize().background(Night.background).padding(32.dp),
-            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxSize().background(Night.background).padding(horizontal = 24.dp, vertical = 32.dp),
+            verticalArrangement = if (state is SpaceSession.State.Open) Arrangement.Top else Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("🌙", fontSize = 56.sp)
+            Text("🌙", fontSize = if (state is SpaceSession.State.Open) 36.sp else 56.sp)
             Spacer(Modifier.height(12.dp))
             when (val s = state) {
                 null -> Text("…", color = Night.onBackground)
@@ -100,7 +107,7 @@ fun App(session: SpaceSession) {
                 }, onOtherFolder = {
                     session.forget()
                     picker.launch(null)
-                }, onSaved = { run { session.load() } })
+                }, onSaved = { run { session.load() } }, session = session)
             }
             error?.let {
                 Spacer(Modifier.height(16.dp))
@@ -151,15 +158,16 @@ private fun CreateSpace(
 }
 
 @Composable
-private fun SpaceHome(
+private fun ColumnScope.SpaceHome(
     summary: SpaceSummary,
     me: String?,
     onPickMe: (String) -> Unit,
     onOtherFolder: () -> Unit,
     onSaved: () -> Unit,
+    session: SpaceSession,
 ) {
     Title(summary.space.name)
-    Body("${summary.nights} nights · ${summary.moments} moments")
+    Body("${summary.nights.size} nights · ${summary.moments} moments")
     Spacer(Modifier.height(20.dp))
     val member = summary.space.members.firstOrNull { it.id == me }
     if (member == null) {
@@ -177,6 +185,24 @@ private fun SpaceHome(
         RecordPanel(member.id, onSaved = onSaved)
     }
     Spacer(Modifier.height(24.dp))
+    val context = LocalContext.current
+    val player = remember { NightPlayer(context) }
+    var playing by remember { mutableStateOf<String?>(null) }
+    var playError by remember { mutableStateOf<String?>(null) }
+    DisposableEffect(Unit) { onDispose { player.stop() } }
+    NightsList(
+        nights = summary.nights,
+        playing = playing,
+        onPlay = { night ->
+            playError = null
+            val uri = night.audioPath?.let(session::uriOf)
+            playing = if (uri == null) null.also { playError = "Recording not found in the folder." }
+            else runCatching { player.toggle(night.id.value, uri) { playing = null } }
+                .getOrElse { e -> playError = "Can't play it: ${e.message}"; null }
+        },
+        modifier = Modifier.weight(1f).fillMaxWidth(),
+    )
+    playError?.let { Text(it, color = Color(0xFFE76F51)) }
     TextButton(onClick = onOtherFolder) { Text("Use another folder") }
 }
 

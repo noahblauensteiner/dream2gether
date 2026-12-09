@@ -1,0 +1,45 @@
+package app.dream2gether.core.space
+
+import app.dream2gether.core.model.NightId
+import app.dream2gether.core.model.NightStatus
+import app.dream2gether.core.notes.shortDay
+
+/** One line in the app's list of nights. */
+data class NightRow(
+    val id: NightId,
+    /** `Wed 7 Oct`. */
+    val day: String,
+    /** `22:50`. */
+    val time: String,
+    val minutes: Int,
+    val recordedBy: String,
+    val status: NightStatus,
+    /** `🍜 Ramen from scratch`, as linked from the night note. */
+    val moments: List<String>,
+    /** Space-relative path of the recording, if it has one. */
+    val audioPath: String?,
+)
+
+/**
+ * Builds the list of nights from the files, newest first. This is the phone's "index": cheap to
+ * rebuild from the space at any time, so it's never stored.
+ */
+object NightList {
+    fun build(store: SpaceStore): List<NightRow> {
+        val space = runCatching { SpaceReader.space(store) }.getOrNull()
+        return SpaceReader.nights(store)
+            .sortedByDescending { it.recordedAt }
+            .map { n ->
+                NightRow(
+                    id = n.id,
+                    day = shortDay(n.recordedAt.date),
+                    time = "%02d:%02d".format(n.recordedAt.hour, n.recordedAt.minute),
+                    minutes = maxOf(1, (n.durationS + 30) / 60),
+                    recordedBy = space?.member(n.recordedBy)?.name ?: n.recordedBy,
+                    status = n.status,
+                    moments = n.moments.map { it.label },
+                    audioPath = n.audioFile?.let { SpaceLayout.audio(n.id, it.substringAfterLast('.')) },
+                )
+            }
+    }
+}

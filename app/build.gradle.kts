@@ -20,6 +20,9 @@ android {
 
     buildFeatures { compose = true }
 
+    // Robolectric UI tests read the app's resources.
+    testOptions { unitTests.isIncludeAndroidResources = true }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -37,8 +40,18 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.documentfile)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     testImplementation(kotlin("test-junit"))
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.robolectric)
+    // The test activity for UI tests, in debug builds only, never in what you install from release.
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
+
+// UI tests need the debug-only test activity; release builds run the same code without it.
+tasks.matching { it.name == "testReleaseUnitTest" }.configureEach { enabled = false }
 
 // Privacy guard: the merged manifest (ours plus every library's) may only ask for the permissions
 // below, never the network, and backups must stay off. Runs as part of `check`, so CI fails if a

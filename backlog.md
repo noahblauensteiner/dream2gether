@@ -61,7 +61,7 @@ are folded in here.
 | B-203a | llama.cpp built into the app (own Android module, hash-pinned source), JNI generation with JSON-schema grammar behind `LanguageModel` | CI builds it and checks its JNI symbols | ✅ |
 | B-203b | Language-model import: `.gguf` header check, known phone-sized models, pick by RAM (with B-205) | Unit tests; app builds | ✅ |
 | B-203c | "Pick moments" on a transcribed night with the phone's model (core's `NightReprocessor`) | App builds; you check it on your phone with B-206 | ✅ |
-| B-204 | Overnight WorkManager job (while charging) plus "process now"; status tracked in the night note | Tests | ⬜ |
+| B-204 | Overnight job (JobScheduler: charging + idle) plus "process now"; status tracked in the night note | Tests | ✅ |
 | B-205 | Pick model sizes by the phone's RAM | Unit test | ✅ (in B-203b) |
 | B-206 | Real-night test on your phone | Your OK | ⏸ |
 

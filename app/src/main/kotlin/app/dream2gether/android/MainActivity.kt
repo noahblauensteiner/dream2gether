@@ -26,6 +26,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,6 +85,7 @@ fun App(session: SpaceSession) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         scope.launch {
             withContext(Dispatchers.IO) { PendingRecordings.saveAll(session.context) }
+            NightProcessingJob.schedule(session.context)
             run { session.load() }
         }
     }
@@ -192,12 +194,20 @@ private fun ColumnScope.SpaceHome(
     var playError by remember { mutableStateOf<String?>(null) }
     DisposableEffect(Unit) { onDispose { player.stop() } }
     val jobs by NightJobs.state.collectAsState()
+    val changes by NightJobs.changes.collectAsState()
+    LaunchedEffect(changes) { if (changes > 0) onSaved() }
+    if (summary.pending > 0 && jobs.values.none { it.running }) {
+        val n = summary.pending
+        TextButton(onClick = { NightJobs.processAll(context, session) }) {
+            Text("Process ${if (n == 1) "1 night" else "$n nights"} now · or leave it for tonight's charge", fontSize = 13.sp)
+        }
+    }
     NightsList(
         nights = summary.nights,
         playing = playing,
         jobs = jobs,
-        onTranscribe = { night -> NightJobs.transcribe(context, session, night, onDone = onSaved) },
-        onPickMoments = { night -> NightJobs.pickMoments(context, session, night, onDone = onSaved) },
+        onTranscribe = { night -> NightJobs.transcribe(context, session, night.id) },
+        onPickMoments = { night -> NightJobs.pickMoments(context, session, night.id) },
         onPlay = { night ->
             playError = null
             val uri = night.audioPath?.let(session::uriOf)

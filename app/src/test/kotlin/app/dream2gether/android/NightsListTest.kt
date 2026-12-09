@@ -74,6 +74,27 @@ class NightsListTest {
     }
 
     @Test
+    fun failed_nights_show_why_and_retry_the_step_they_got_stuck_on() {
+        val failed = listOf(
+            NightRow(NightId("s-2026-10-10-2300-noah"), "Sat 10 Oct", "23:00", 4, "Noah", NightStatus.FAILED,
+                emptyList(), 0, "audio/2026-10/s-2026-10-10-2300-noah.m4a", error = "Can't decode the recording"),
+            NightRow(NightId("s-2026-10-11-2300-noah"), "Sun 11 Oct", "23:00", 4, "Noah", NightStatus.FAILED,
+                emptyList(), 30, "audio/2026-10/s-2026-10-11-2300-noah.m4a", error = "The chat is too long for the model's context"),
+        )
+        var transcribe: String? = null
+        var pick: String? = null
+        compose.setContent {
+            NightsList(failed, playing = null, onPlay = {}, onTranscribe = { transcribe = it.id.value }, onPickMoments = { pick = it.id.value })
+        }
+        compose.onNodeWithText("⚠️ Can't decode the recording").assertIsDisplayed()
+        compose.onNodeWithText("⚠️ The chat is too long for the model's context").assertIsDisplayed()
+        compose.onNodeWithText("Transcribe").performClick()
+        compose.onNodeWithText("Pick moments").performClick()
+        assertEquals("s-2026-10-10-2300-noah", transcribe)
+        assertEquals("s-2026-10-11-2300-noah", pick)
+    }
+
+    @Test
     fun empty_space_says_so() {
         compose.setContent { NightsList(emptyList(), playing = null, onPlay = {}) }
         compose.onNodeWithText("No nights yet. Tonight's the first one 🌙").assertIsDisplayed()

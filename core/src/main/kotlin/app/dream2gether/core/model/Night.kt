@@ -16,6 +16,8 @@ data class Night(
     /** File name in the audio folder; null for typed chats. */
     val audioFile: String?,
     val status: NightStatus,
+    /** Why processing last failed (with [NightStatus.FAILED]); cleared once a step works. */
+    val error: String? = null,
     val processing: Processing? = null,
     val moments: List<MomentLink> = emptyList(),
     val dreams: List<DreamMention> = emptyList(),

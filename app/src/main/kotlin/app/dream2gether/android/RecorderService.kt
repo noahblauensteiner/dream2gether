@@ -13,7 +13,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import app.dream2gether.core.model.Member
 import app.dream2gether.core.model.NightId
 import app.dream2gether.core.notes.shortDay
 import app.dream2gether.core.process.PendingRecording
@@ -130,11 +129,12 @@ class RecorderService : Service() {
             done()
             return
         }
-        PendingRecordings.add(this, PendingRecording.of(a.by, deviceName(), a.at, a.offset, seconds, a.question, "m4a"))
+        PendingRecordings.add(this, PendingRecording.of(a.by, ThisPhone.device(), a.at, a.offset, seconds, a.question, "m4a"))
         RecordingBus.set(RecordingBus.State.Saving)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         scope.launch {
             val result = withContext(Dispatchers.IO) { PendingRecordings.saveAll(applicationContext) }
+            NightProcessingJob.schedule(applicationContext)
             val night = result.saved.lastOrNull()
             RecordingBus.set(
                 when {
@@ -193,8 +193,6 @@ class RecorderService : Service() {
 
     private fun newRecorder(): MediaRecorder =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else @Suppress("DEPRECATION") MediaRecorder()
-
-    private fun deviceName() = Member.idFrom(Build.MODEL ?: "android")
 
     private fun minutes(seconds: Int) = if (seconds < 60) "$seconds s" else "${(seconds + 30) / 60} min"
 

@@ -124,6 +124,9 @@ processed_at: 2026-10-08T03:12:40+02:00
 ```
 
 - The audio embed gives a player in Obsidian.
+- `status`: `recorded` → `transcribed` → `extracted`, or `failed` with an `error:` line saying
+  why. Only the device that recorded a night processes it by itself; a failed night waits until
+  someone taps Transcribe / Pick moments (or runs `d2g reprocess`). `error` goes away once a step works.
 - Transcript lines are `**[mm:ss]** text`. Lines in a language other than the night's get a tag:
   `**[03:12 · nl]**`.
 

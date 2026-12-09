@@ -7,6 +7,7 @@ import androidx.documentfile.provider.DocumentFile
 import app.dream2gether.core.model.Member
 import app.dream2gether.core.model.Space
 import app.dream2gether.core.space.SpaceInit
+import app.dream2gether.core.process.NightQueue
 import app.dream2gether.core.space.NightList
 import app.dream2gether.core.space.NightRow
 import app.dream2gether.core.space.SpaceLayout
@@ -15,7 +16,8 @@ import app.dream2gether.core.space.TreeSpaceStore
 import java.time.ZoneId
 
 /** What the home screen shows once a space is open. */
-data class SpaceSummary(val space: Space, val nights: List<NightRow>, val moments: Int)
+/** [pending]: this phone's nights still to process ([NightJobs.pending]). */
+data class SpaceSummary(val space: Space, val nights: List<NightRow>, val moments: Int, val pending: Int = 0)
 
 /** Opening, creating and remembering the space folder. All calls do file I/O: keep them off the main thread. */
 class SpaceSession(val context: Context) {
@@ -50,10 +52,15 @@ class SpaceSession(val context: Context) {
         if (!store.exists(SpaceLayout.SPACE_NOTE)) {
             return State.NeedsSpace(folder, root.name.orEmpty(), notEmpty = root.listFiles().isNotEmpty())
         }
+        val nights = NightList.build(store)
+        val models = ModelStore(context)
         val summary = SpaceSummary(
             space = SpaceReader.space(store),
-            nights = NightList.build(store),
+            nights = nights,
             moments = SpaceReader.moments(store).size,
+            pending = prefs.me?.let { me ->
+                NightQueue.pending(nights, me, ThisPhone.device(), models.speech() != null, models.language() != null).size
+            } ?: 0,
         )
         return State.Open(folder, summary)
     }

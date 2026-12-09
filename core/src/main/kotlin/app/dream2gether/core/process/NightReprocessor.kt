@@ -99,6 +99,7 @@ class NightReprocessor(
         val all = (kept + refreshed + added).sortedBy { it.audioFromMs ?: Long.MAX_VALUE }
         val updated = night.copy(
             status = NightStatus.EXTRACTED,
+            error = null,
             transcript = segments,
             processing = Processing(
                 sttModel ?: night.processing?.sttModel ?: "unknown",

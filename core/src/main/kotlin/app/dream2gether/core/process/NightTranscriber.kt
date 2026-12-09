@@ -39,6 +39,7 @@ class NightTranscriber(
             transcript = segments,
             // A night that already has moments keeps them and its status; picking moments again is reprocess.
             status = if (night.status == NightStatus.RECORDED || night.status == NightStatus.FAILED) NightStatus.TRANSCRIBED else night.status,
+            error = null,
             processing = Processing(stt.name, night.processing?.llmModel, night.processing?.promptVersion, now()),
         )
         val recorder = space.member(night.recordedBy)?.name ?: night.recordedBy

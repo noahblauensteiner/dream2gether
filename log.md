@@ -2,6 +2,19 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:25 UTC · B-204 phone works the nights by itself overnight ✅
+
+- Phone charging + idle → job wakes, does waiting nights: transcribe → pick moments. Oldest first, one at a time.
+- Only nights this phone recorded (me + this device). Two phones never fight over one night.
+- **Process N nights now** button above the list, if you don't want to wait.
+- Fails → night note gets `status: failed` + `error: why`. Row shows it. Tap to retry. No endless retries.
+- JobScheduler, not WorkManager: WorkManager adds wake-lock + boot permissions. Privacy guard stays green.
+- Not kept over reboot: re-scheduled after each recording and app open.
+- Try now without waiting: `adb shell cmd jobscheduler run -f app.dream2gether 204` (in `app/README.md`).
+- Tests: core/cli 127 green (+2 queue tests). New app test for failed rows. App tests on CI.
+- B-203c CI: build ✅, android still running at commit time.
+- Next: M3 (B-301…).
+
 ## 2026-12-09 18:19 UTC · B-203c phone picks the moments ✅
 
 - Transcribe now goes on by itself: whisper done → frees it → llama picks moments. Same code as Mac.

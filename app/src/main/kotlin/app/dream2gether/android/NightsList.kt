@@ -61,14 +61,17 @@ private fun NightItem(
                 night.moments.isNotEmpty() -> night.moments.joinToString("   ")
                 night.status == NightStatus.RECORDED -> "Recorded · not processed yet"
                 night.status == NightStatus.TRANSCRIBED -> "Transcribed · ${night.lines} lines · moments next"
+                night.status == NightStatus.FAILED -> "⚠️ ${night.error ?: "Processing failed"}"
                 else -> "No favourite moments in this one"
             }
             Text(detail, color = Soft.copy(alpha = 0.65f), fontSize = 13.sp)
             val idle = job?.running != true
+            // A failed night retries the step it got stuck on: no transcript yet, or no moments yet.
+            val failed = night.status == NightStatus.FAILED
             val canTranscribe = idle && night.audioPath != null &&
-                (night.status == NightStatus.RECORDED || night.status == NightStatus.FAILED)
+                (night.status == NightStatus.RECORDED || (failed && night.lines == 0))
             if (canTranscribe) TextButton(onClick = { onTranscribe(night) }) { Text("Transcribe", fontSize = 13.sp) }
-            if (idle && night.status == NightStatus.TRANSCRIBED) {
+            if (idle && (night.status == NightStatus.TRANSCRIBED || (failed && night.lines > 0))) {
                 TextButton(onClick = { onPickMoments(night) }) { Text("Pick moments", fontSize = 13.sp) }
             }
         }

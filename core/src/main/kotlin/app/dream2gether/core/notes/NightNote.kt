@@ -20,7 +20,7 @@ object NightNote {
     private const val TRANSCRIPT = "Transcript"
     private val KNOWN = setOf(
         "type", "schema", "id", "recorded_by", "device", "recorded_at", "duration_s", "language",
-        "question", "audio", "status", "stt_model", "llm_model", "prompt_version", "processed_at",
+        "question", "audio", "status", "error", "stt_model", "llm_model", "prompt_version", "processed_at",
     )
     private val MOMENT_ITEM = Regex("""^- \[\[([^\]|]+)(?:\|([^\]]*))?\]\](?:\s*·\s*([\d:]+))?\s*$""")
     private val DREAM_ITEM = Regex("""^- 💭\s*(.*?)(?:\s*·\s*([\d:]+))?\s*$""")
@@ -40,6 +40,7 @@ object NightNote {
             .string("question", n.question)
             .link("audio", n.audioFile)
             .string("status", n.status.key)
+            .string("error", n.error)
             .string("stt_model", n.processing?.sttModel)
             .string("llm_model", n.processing?.llmModel)
             .string("prompt_version", n.processing?.promptVersion)
@@ -118,6 +119,7 @@ object NightNote {
             question = fm.string("question"),
             audioFile = fm.link("audio"),
             status = fm.string("status")?.let(NightStatus::fromKey) ?: NightStatus.RECORDED,
+            error = fm.string("error"),
             processing = stt?.let {
                 Processing(it, fm.string("llm_model"), fm.string("prompt_version"), fm.string("processed_at"))
             },

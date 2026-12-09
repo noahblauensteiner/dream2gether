@@ -20,6 +20,12 @@ data class NightRow(
     val lines: Int,
     /** Space-relative path of the recording, if it has one. */
     val audioPath: String?,
+    /** Member id of who recorded it ([recordedBy] is the display name). */
+    val memberId: String = recordedBy,
+    /** Which device recorded it: that one processes it. */
+    val device: String = "",
+    /** Why processing failed, when [status] is FAILED. */
+    val error: String? = null,
 )
 
 /**
@@ -42,6 +48,9 @@ object NightList {
                     moments = n.moments.map { it.label },
                     lines = n.transcript.size,
                     audioPath = n.audioFile?.let { SpaceLayout.audio(n.id, it.substringAfterLast('.')) },
+                    memberId = n.recordedBy,
+                    device = n.device,
+                    error = n.error,
                 )
             }
     }

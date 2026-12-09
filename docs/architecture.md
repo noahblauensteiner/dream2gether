@@ -93,8 +93,11 @@ never overwritten.
      the "mic is on" indicator.
    - Auto-stop after ~3 min of silence, with a hard cap of 30 min.
 2. **Schedule**
-   - A WorkManager job runs **while charging**, so processing happens overnight on the
-     nightstand.
+   - A JobScheduler job runs **while charging and idle**, so processing happens overnight on
+     the nightstand. (Plain JobScheduler, not WorkManager: WorkManager would add wake-lock and
+     boot permissions.) It's scheduled after each recording and whenever the app opens.
+   - It only takes nights this phone recorded, one at a time, oldest first. A failure is
+     written into the night note (`status: failed`, `error:`) and waits for a tap to retry.
    - A "process now" button runs it immediately.
 3. **Decode**
    - `MediaExtractor`/`MediaCodec` converts the audio to 16 kHz mono PCM for the speech model.

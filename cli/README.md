@@ -134,6 +134,24 @@ This writes `months/2026-10.md`, a page that's live in Obsidian:
 - **Try it on the demo first:** `d2g recap 2026-10 --space ~/dream2gether-demo --no-ai`.
   The demo already has an October page.
 
+## Month handover (export)
+
+The one thing meant to leave the vault: a self-contained month for a journal, a printed
+book or a photo album ([format](../docs/journal-handover-format.md)).
+
+```sh
+d2g export 2026-10 --space ~/dream2gether-space             # → ~/Desktop/fav-moments-2026-10/ + .zip
+d2g export 2026-10 --space ~/dream2gether-space --no-clips  # text and photos only
+```
+
+- **What's in it:** `fav-moments-2026-10.md` (journal, highlights, every moment week by week,
+  the numbers, a dream list and an album plan), `photos/` and `audio/` (one short clip per
+  moment, cut from the night without re-encoding).
+- **What stays home:** private moments, full nights and transcripts.
+- **Your journal edits win.** It uses the month page's journal as it is now; run `d2g recap` first.
+- **Not inside the space.** It refuses `--out` inside the vault, or Obsidian would show every
+  moment twice. `--replace` overwrites an earlier export of that month, and only that.
+
 ## Re-process a night
 
 Tried a better model, or a new prompt landed? Pick a night's moments again:
@@ -175,5 +193,6 @@ d2g eval --hf ggml-org/gemma-3-12b-it-GGUF -v          # show what it found
 | `d2g record --by id [--space DIR]` | Record from the Mac's microphone, then process |
 | `d2g recap [YYYY-MM] [--no-ai] [--rewrite] [--space DIR]` | Write or refresh the month page |
 | `d2g reprocess NIGHT [--retranscribe] [--space DIR]` | Pick a night's moments again, keeping edits |
+| `d2g export [YYYY-MM] [--out DIR] [--no-clips] [--replace] [--space DIR]` | Month handover bundle: folder + zip |
 | `d2g eval [--save] [-v]` | Score a model on the pretend chats in `eval/cases` |
 | `d2g --help` | All commands and options |

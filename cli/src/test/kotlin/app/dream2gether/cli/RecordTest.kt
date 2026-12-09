@@ -67,6 +67,7 @@ class RecordTest {
         override fun durationSeconds(file: Path) = 1.0
         override fun toWhisperWav(input: Path, output: Path) { input.copyTo(output, overwrite = true) }
         override fun toM4a(input: Path, output: Path) { input.copyTo(output, overwrite = true) }
+        override fun cut(input: Path, fromMs: Long, toMs: Long, output: Path) { input.copyTo(output, overwrite = true) }
     }
 
     private fun space(): Path {

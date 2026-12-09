@@ -2,6 +2,22 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:58 UTC · B-404a Month handover export (Mac) ✅
+
+- B-404 split: **a** = core + Mac (this), **b** = phone.
+- `d2g export 2026-10` → `~/Desktop/fav-moments-2026-10/` + `.zip`. Note + `photos/` + `audio/`.
+- Note per spec: front matter + stats, journal, highlights, moments by week, numbers, dream list, album plan.
+- Voice clip per moment = same stretch as ▶️ Hear it. ffmpeg cut, no re-encode.
+- Private moments, full nights, transcripts: stay home. Tested.
+- Won't write inside vault (Obsidian would show moments twice). `--replace` only deletes an earlier export.
+- Tests: core/cli 161 green (+13, one with real ffmpeg cut).
+- **Try on Mac:**
+  1. `d2g demo ~/dream2gether-demo` (if not there yet).
+  2. `d2g export 2026-10 --space ~/dream2gether-demo`
+  3. Open `~/Desktop/fav-moments-2026-10/fav-moments-2026-10.md` (Obsidian, or any Markdown app).
+  4. Demo audio is silent, so clips are empty. For real clips: export a month of your own space.
+- Next: B-404b, same export on the phone.
+
 ## 2026-12-09 18:50 UTC · B-403 Month Wrapped ✅
 
 - Home → **🎁 Wrapped**: month as swipe story. Newest month first, chips to pick another.

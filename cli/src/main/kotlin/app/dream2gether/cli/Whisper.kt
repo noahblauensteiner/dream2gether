@@ -55,6 +55,9 @@ interface AudioTools {
 
     /** AAC in `.m4a`, mono, ~64 kbps: plays anywhere, ~0.5 MB a minute. */
     fun toM4a(input: Path, output: Path)
+
+    /** Copies `fromMs..toMs` of [input] into [output] in the same format, without re-encoding. */
+    fun cut(input: Path, fromMs: Long, toMs: Long, output: Path)
 }
 
 class Ffmpeg(private val ffmpeg: String = "ffmpeg", private val ffprobe: String = "ffprobe") : AudioTools {
@@ -81,6 +84,16 @@ class Ffmpeg(private val ffmpeg: String = "ffmpeg", private val ffprobe: String 
             INSTALL,
         )
     }
+
+    override fun cut(input: Path, fromMs: Long, toMs: Long, output: Path) {
+        runTool(
+            listOf(ffmpeg, "-nostdin", "-y", "-loglevel", "error", "-ss", seconds(fromMs), "-to", seconds(toMs),
+                "-i", input.toString(), "-map_metadata", "-1", "-c", "copy", output.toString()),
+            INSTALL,
+        )
+    }
+
+    private fun seconds(ms: Long) = "%d.%03d".format(ms / 1000, ms % 1000)
 
     private companion object {
         const val INSTALL = "Install it with `brew install ffmpeg`."

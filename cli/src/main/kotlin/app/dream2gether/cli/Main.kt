@@ -87,6 +87,7 @@ fun d2g(
     ProcessAudio(openModel, openStt, audioTools),
     Record(openModel, openStt, audioTools, microphone, keys),
     Recap(openModel),
+    Export(audioTools),
     Reprocess(openModel, openStt, audioTools),
     Eval(openModel),
 )

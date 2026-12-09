@@ -39,8 +39,11 @@ fav-moments-2026-10/
 
 - Photos are named `{happened_on}-{slug}-{n}.{ext}`.
 - They are copied as originals, with EXIF kept, since this is a keepsake.
-- Voice clips are named `{happened_on}-{slug}.m4a`. Each is the stretch of the night's recording
-  where you told that moment, with a second of padding either side.
+- Voice clips are named `{happened_on}-{slug}.m4a` (same format as the night's recording, so a
+  `.wav` night gives a `.wav` clip). Each is the stretch of the night's recording where you
+  told that moment, the same stretch ▶️ Hear it plays (it starts a moment early).
+- Two moments with the same name on the same day keep their id's 4-character suffix
+  (`2026-10-07-ramen-zz99.jpg`) so their files don't collide.
 - The app shares the bundle as a zip, saved wherever you pick.
 
 ## What lands in the journal

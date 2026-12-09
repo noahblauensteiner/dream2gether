@@ -46,6 +46,7 @@ class ProcessAudioTest {
         override fun durationSeconds(file: Path) = 95.0
         override fun toWhisperWav(input: Path, output: Path) = output.writeBytes(byteArrayOf(1, 2, 3))
         override fun toM4a(input: Path, output: Path) = output.writeBytes(byteArrayOf(4, 5, 6))
+        override fun cut(input: Path, fromMs: Long, toMs: Long, output: Path) = output.writeBytes(byteArrayOf(7))
     }
 
     private val heard = listOf(

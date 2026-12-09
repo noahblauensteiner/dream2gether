@@ -203,7 +203,12 @@ private fun ColumnScope.SpaceHome(
         modifier = Modifier.weight(1f).fillMaxWidth(),
     )
     playError?.let { Text(it, color = Color(0xFFE76F51)) }
-    TextButton(onClick = onOtherFolder) { Text("Use another folder") }
+    var showModels by remember { mutableStateOf(false) }
+    if (showModels) ModelsCard()
+    Row(horizontalArrangement = Arrangement.Center) {
+        TextButton(onClick = { showModels = !showModels }) { Text(if (showModels) "Hide models" else "Models") }
+        TextButton(onClick = onOtherFolder) { Text("Use another folder") }
+    }
 }
 
 @Composable

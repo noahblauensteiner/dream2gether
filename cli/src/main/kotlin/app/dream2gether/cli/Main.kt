@@ -1,5 +1,6 @@
 package app.dream2gether.cli
 
+import app.dream2gether.core.questions.SpecialDay
 import app.dream2gether.core.model.Member
 import app.dream2gether.core.model.Space
 import app.dream2gether.core.space.DemoSpace
@@ -34,9 +35,11 @@ class InitSpace : CliktCommand(name = "init-space") {
     private val name by option("--name", help = "Display name, e.g. \"Noah & Kim\"").required()
     private val members by option("--member", help = "id:Name, e.g. noah:Noah (repeat per person)").multiple(required = true)
     private val timezone by option("--timezone", help = "IANA zone, default: this Mac's").default(ZoneId.systemDefault().id)
+    private val specials by option("--special", help = "A day with its own question, e.g. \"06-14 Our anniversary\" (repeat)").multiple()
 
     override fun run() {
-        val space = Space(name = name, members = members.map(::parseMember), timezone = timezone)
+        specials.firstOrNull { SpecialDay.parse(it) == null }?.let { throw UsageError("--special \"$it\": use MM-DD and a name, e.g. \"06-14 Our anniversary\"") }
+        val space = Space(name = name, members = members.map(::parseMember), timezone = timezone, specialDays = specials.map { SpecialDay.parse(it).toString() })
         val root = dir.absolute()
         root.createDirectories()
         try {
@@ -88,6 +91,7 @@ fun d2g(
     ProcessAudio(openModel, openStt, audioTools),
     Record(openModel, openStt, audioTools, microphone, keys),
     Recap(openModel),
+    Question(),
     Export(audioTools),
     BackupCommand(secrets),
     RestoreCommand(secrets),

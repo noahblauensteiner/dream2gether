@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,17 +35,18 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import app.dream2gether.core.record.Levels
 
-private const val QUESTION = "What was your favourite moment today?"
-
-/** The big button: tap to record, tap to stop, long-press to throw the recording away. */
+/**
+ * The big button: tap to record, tap to stop, long-press to throw the recording away.
+ * [question] is tonight's (B-501); [onAnother] swaps it for one from the bank.
+ */
 @Composable
-fun RecordPanel(me: String, onSaved: () -> Unit) {
+fun RecordPanel(me: String, question: String, onAnother: () -> Unit, onSaved: () -> Unit) {
     val context = LocalContext.current
     val state by RecordingBus.state.collectAsState()
     var note by remember { mutableStateOf<String?>(null) }
 
     val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        if (granted[Manifest.permission.RECORD_AUDIO] == true) RecorderService.start(context, me, QUESTION)
+        if (granted[Manifest.permission.RECORD_AUDIO] == true) RecorderService.start(context, me, question)
         else note = "dream2gether needs the microphone to record. Nothing is ever sent anywhere."
     }
 
@@ -52,7 +54,7 @@ fun RecordPanel(me: String, onSaved: () -> Unit) {
         note = null
         val mic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (mic) {
-            RecorderService.start(context, me, QUESTION)
+            RecorderService.start(context, me, question)
         } else {
             val wanted = buildList {
                 add(Manifest.permission.RECORD_AUDIO)
@@ -66,8 +68,13 @@ fun RecordPanel(me: String, onSaved: () -> Unit) {
 
     val recording = state as? RecordingBus.State.Recording
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(QUESTION, color = Color(0xFFD9D6E8).copy(alpha = 0.7f), textAlign = TextAlign.Center)
-        Spacer(Modifier.height(20.dp))
+        Text(question, color = Color(0xFFD9D6E8).copy(alpha = 0.85f), fontSize = 17.sp, textAlign = TextAlign.Center)
+        if (recording == null && state != RecordingBus.State.Saving) {
+            TextButton(onClick = onAnother) { Text("↻ Another question", fontSize = 13.sp) }
+        } else {
+            Spacer(Modifier.height(12.dp))
+        }
+        Spacer(Modifier.height(8.dp))
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier

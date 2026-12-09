@@ -170,6 +170,10 @@ A fixed list keeps the stats consistent across months. Free-form tags can be add
 - Special dates such as anniversaries, birthdays and the end of a holiday get their own
   question (*"Favourite memory of us from this past year?"*).
 - The question is stored with the recording so extraction knows what you were answering.
+- It depends only on the evening's date and your special days, so both phones and the Mac ask
+  the same question on the same night. **↻ Another question** swaps it from the bank.
+- Special days live in `space.md` (`special_days: ["06-14 Our anniversary"]`), added on the
+  phone, in Obsidian or with `d2g init-space --special`.
 
 **Starter bank**
 - What made you laugh today?

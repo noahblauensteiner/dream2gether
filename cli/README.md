@@ -39,6 +39,9 @@ d2g init-space ~/dream2gether-space --name "Noah & …" --member noah:Noah --mem
 ```
 
 - `--member` is `id:Name`. The id is lowercase and goes into file names.
+- `--special "06-14 Our anniversary"` (repeat) gives a day its own evening question. Add
+  `| your question` to pick it yourself. They're the `special_days` property in `space.md`, so
+  you can also edit them in Obsidian or on the phone.
 - Keep the space **outside** this repo. It holds your real nights and must never be committed.
 
 ## Typed chat → moments
@@ -97,8 +100,13 @@ d2g process ~/Desktop/bedtime.m4a --space ~/dream2gether-space --by noah
 The real thing: put the MacBook on the nightstand and talk.
 
 ```sh
+d2g question --space ~/dream2gether-space          # tonight's question (same as the phones)
+d2g question --space ~/dream2gether-space --days 7 # the coming week
 d2g record --space ~/dream2gether-space --by noah
 ```
+
+- **The question.** `d2g record` shows tonight's question and saves it with the night;
+  `--question "…"` asks your own instead.
 
 - **Stopping.** Press **Enter** to stop. It also stops by itself after 3 quiet minutes
   (`--silence-minutes`) or at 30 minutes (`--max-minutes`), so it never records the whole night.
@@ -203,7 +211,8 @@ d2g eval --hf ggml-org/gemma-3-12b-it-GGUF -v          # show what it found
 
 | Command | What it does |
 |---|---|
-| `d2g init-space DIR --name … --member id:Name …` | New empty space with the Obsidian starter kit |
+| `d2g init-space DIR --name … --member id:Name … [--special "MM-DD Name"]` | New empty space with the Obsidian starter kit |
+| `d2g question [--date YYYY-MM-DD] [--days N] [--another]` | Tonight's evening question |
 | `d2g demo DIR` | Demo space with a fictional October |
 | `d2g process-transcript FILE --by id [--at …] [--space DIR]` | Typed chat → night note + moment notes |
 | `d2g process FILE --by id [--at …] [--space DIR]` | Recording → night with audio, transcript and moments |

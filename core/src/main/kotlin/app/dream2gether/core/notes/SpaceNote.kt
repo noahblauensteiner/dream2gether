@@ -10,7 +10,7 @@ object SpaceNote {
     const val FILE_NAME = "space.md"
     private val KNOWN = setOf(
         "type", "schema", "name", "members", "member_names", "language", "timezone",
-        "glossary_people", "glossary_places",
+        "glossary_people", "glossary_places", "special_days",
     )
 
     fun write(s: Space): String {
@@ -24,6 +24,7 @@ object SpaceNote {
             .string("timezone", s.timezone)
             .list("glossary_people", s.glossaryPeople)
             .list("glossary_places", s.glossaryPlaces)
+        if (s.specialDays.isNotEmpty()) fm.list("special_days", s.specialDays)
         s.extras.properties.forEach { (k, v) -> fm.value(k, v) }
         val body = StringBuilder("# ").append(s.name).append(" 🌙\n")
         if (s.extras.text.isNotBlank()) body.append('\n').append(s.extras.text).append('\n')
@@ -45,6 +46,7 @@ object SpaceNote {
             timezone = fm.string("timezone") ?: "UTC",
             glossaryPeople = fm.list("glossary_people"),
             glossaryPlaces = fm.list("glossary_places"),
+            specialDays = fm.list("special_days"),
             extras = NoteExtras(properties = fm.extras(KNOWN), sections = sections, text = freeText),
         )
     }

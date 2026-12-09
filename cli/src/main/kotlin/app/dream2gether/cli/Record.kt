@@ -1,6 +1,8 @@
 package app.dream2gether.cli
 
+import app.dream2gether.core.extract.DateRef
 import app.dream2gether.core.model.NightId
+import app.dream2gether.core.questions.EveningQuestion
 import app.dream2gether.core.record.AutoStop
 import app.dream2gether.core.record.Levels
 import com.github.ajalt.clikt.core.CliktCommand
@@ -38,7 +40,7 @@ class Record(
 
     private val space by option("--space", envvar = "D2G_SPACE", help = "Space folder (default: current folder)").path().default(Path.of("."))
     private val by by option("--by", help = "Member id of who's recording, e.g. noah").required()
-    private val question by option("--question", help = "The evening question").default(ProcessTranscript.DEFAULT_QUESTION)
+    private val question by option("--question", help = "The evening question (default: tonight's, as the phones ask it)")
     private val maxMinutes by option("--max-minutes", help = "Hard cap").double().default(30.0)
     private val silenceMinutes by option("--silence-minutes", help = "Stop after this long without talking").double().default(3.0)
     private val whisper by WhisperOptions()
@@ -49,6 +51,7 @@ class Record(
         val zone = ZoneId.of(spaceNote.timezone)
         val (recordedAt, offset) = whenTalked(null, zone)
         NightCommands.precheck(store, spaceNote, by, recordedAt)
+        val question = question ?: EveningQuestion.forEvening(DateRef.eveningOf(recordedAt), spaceNote.specials).text
         // Fail before anyone talks, not after: both models must be set up.
         openStt(whisper)
         if (!llm.configured && openModel === openLlamaServer) {
@@ -58,6 +61,7 @@ class Record(
         val folder = space.absolute().normalize().resolve(RECORDINGS).createDirectories()
         val id = NightId.of(recordedAt, by)
         val wav = folder.resolve("$id.wav")
+        asked = question
         val result = try {
             capture(wav)
         } catch (e: Exception) {
@@ -91,6 +95,8 @@ class Record(
     private class Captured(val seconds: Double)
 
     /** Records until Enter, auto-stop or the cap. Returns null when thrown away with `x`. */
+    private var asked = ""
+
     private fun capture(wav: Path): Captured? {
         val stop = AutoStop(
             maxMs = (maxMinutes * 60_000).roundToLong(),
@@ -103,6 +109,7 @@ class Record(
             val hook = Thread { writer.close() }
             Runtime.getRuntime().addShutdownHook(hook)
             try {
+                echo("💬 $asked")
                 echo("● Recording. Enter = stop · x + Enter = throw away · stops by itself after ${fmt(silenceMinutes)} min of quiet.")
                 val frame = ShortArray(mic.sampleRate / FRAMES_PER_SECOND)
                 var heardAnything = false

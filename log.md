@@ -2,6 +2,20 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 19:18 UTC · B-501 Evening questions ✅
+
+- Tonight's question picked from the evening date only, so both phones + Mac ask the same thing.
+- Order: special day → last day of month ("moment of the month") → Sunday ("weekend") → every 4th night a bank question (15, cycles before repeat) → default.
+- Special days: `special_days` in `space.md`, like `06-14 Our anniversary` (+ `| own question`). Birthday → 🎂 question, other → 🎉 "memory of this past year".
+- Phone: question above record button, **↻ Another question**, Home → **🎉 Special days** editor. Typos from Obsidian kept, flagged, not lost.
+- Mac: `d2g question [--days 7]`, `d2g record` uses it, `init-space --special`.
+- Tests: core/cli 197 green (+14). App view tests on CI.
+- **Try on Mac:**
+  1. `d2g init-space ~/d2g-q --name "N & K" --member noah:Noah --member kim:Kim --special "06-14 Our anniversary"`
+  2. `d2g question --space ~/d2g-q --days 14` → see the mix.
+  3. `d2g question --space ~/d2g-q --date 2027-06-14` → anniversary question.
+- Next: B-502 bedtime reminder.
+
 ## 2026-12-09 19:11 UTC · B-405b Backup on the phone + monthly nudge ✅
 
 - Home → **🔐 Backup**: passphrase twice → "Save backup to…" (system file picker) → `.d2g`. Same format as Mac, Mac can open it.

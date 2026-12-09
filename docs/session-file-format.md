@@ -73,12 +73,18 @@ glossary_places:
   - farmers' market
   - boulder gym
   - old cinema
+special_days:
+  - 06-14 Our anniversary
+  - 03-02 Sam's birthday | What made you feel celebrated today?
 ---
 
 # Alex & Sam 🌙
 ```
 
-The glossary keeps names spelled the same in every transcript. Properties are kept flat so
+The glossary keeps names spelled the same in every transcript. `special_days` are `MM-DD name`,
+optionally `| own question`. On that evening the app asks it instead of the usual question
+([evening questions](concept.md#evening-questions)). A line that doesn't read as a date is
+kept as you wrote it and ignored. Properties are kept flat so
 they're editable in Obsidian's properties panel.
 
 ## Night note

@@ -24,6 +24,20 @@ class SpaceAndCollectionNoteTest {
     }
 
     @Test
+    fun `special days round-trip, typos included`() {
+        val s = Space(
+            name = "Alex & Sam",
+            members = listOf(Member("alex", "Alex")),
+            timezone = "Europe/Vienna",
+            specialDays = listOf("06-14 Our anniversary", "03-02 Sam's birthday | Question: what made you feel celebrated?", "14-06 oops"),
+        )
+        val back = SpaceNote.read(SpaceNote.write(s))
+        assertEquals(s, back)
+        assertEquals(listOf("Our anniversary", "Sam's birthday"), back.specials.map { it.label })
+        assertEquals("Question: what made you feel celebrated?", back.specials[1].question)
+    }
+
+    @Test
     fun `collection round-trips and keeps moment order`() {
         val c = Collection(
             fileName = "best-food-2026",

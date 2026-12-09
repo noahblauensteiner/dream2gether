@@ -8,8 +8,14 @@ data class Space(
     val timezone: String,
     val glossaryPeople: List<String> = emptyList(),
     val glossaryPlaces: List<String> = emptyList(),
+    /** `special_days` lines as written (`06-14 Our anniversary`); see [specials]. */
+    val specialDays: List<String> = emptyList(),
     val extras: NoteExtras = NoteExtras.NONE,
 ) {
+    /** The special days that parse; a mistyped line stays in [specialDays] untouched. */
+    val specials: List<app.dream2gether.core.questions.SpecialDay>
+        get() = specialDays.mapNotNull(app.dream2gether.core.questions.SpecialDay::parse)
+
     init {
         require(members.isNotEmpty()) { "A space needs at least one member" }
         require(members.map { it.id }.toSet().size == members.size) { "Member ids must be unique" }

@@ -11,6 +11,13 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   so it keeps going with the screen off. Tap again (or **Stop** in the notification) to end
   it. It also stops by itself after a few quiet minutes or at 30 minutes. Long-press while
   recording to throw it away.
+- **Tonight's question.** Above the button: the same question on both phones and the Mac
+  (`d2g question`). Most nights the default, every 4th night one from the bank, Sundays the
+  weekend, the last day of the month the moment of the month, and your special days their own.
+  **↻ Another question** if it doesn't fit tonight. The question is saved with the night.
+- **🎉 Special days.** Home → **🎉 Special days**: add anniversaries and birthdays (date as
+  MM-DD, a name, and your own question if you like). They live in `space.md`, so both phones
+  see them.
 - **Saving.** The recording goes into the space as `audio/…/s-….m4a` plus a night note marked
   `status: recorded`. Until that has worked, it waits in app-private storage and the app
   retries every time it opens, so a missing folder or a crash never loses a night.

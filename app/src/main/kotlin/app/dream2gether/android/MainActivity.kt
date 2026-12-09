@@ -42,6 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import kotlinx.datetime.toKotlinLocalDateTime
+import app.dream2gether.core.questions.EveningQuestion
+import app.dream2gether.core.extract.DateRef
 import app.dream2gether.core.backup.BackupReminder
 import app.dream2gether.core.model.MomentId
 import kotlinx.coroutines.Dispatchers
@@ -184,6 +187,7 @@ private fun ColumnScope.SpaceHome(
     var showConflicts by rememberSaveable { mutableStateOf(false) }
     var showWrapped by rememberSaveable { mutableStateOf(false) }
     var showBackup by rememberSaveable { mutableStateOf(false) }
+    var showSpecials by rememberSaveable { mutableStateOf(false) }
     val momentId = openMoment
     if (momentId != null) {
         MomentScreen(session, MomentId(momentId), me = member?.name ?: "Me", onBack = { openMoment = null; onSaved() })
@@ -195,6 +199,10 @@ private fun ColumnScope.SpaceHome(
     }
     if (showBackup) {
         BackupScreen(session, onBack = { showBackup = false })
+        return
+    }
+    if (showSpecials) {
+        SpecialDaysScreen(session, onBack = { showSpecials = false; onSaved() })
         return
     }
     if (showConflicts) {
@@ -220,7 +228,11 @@ private fun ColumnScope.SpaceHome(
     } else {
         Body("Hi ${member.name} 👋")
         Spacer(Modifier.height(24.dp))
-        RecordPanel(member.id, onSaved = onSaved)
+        val tonight = remember(summary.space) {
+            EveningQuestion.forEvening(DateRef.eveningOf(java.time.LocalDateTime.now().toKotlinLocalDateTime()), summary.space.specials).text
+        }
+        var asked by rememberSaveable(tonight) { mutableStateOf(tonight) }
+        RecordPanel(member.id, question = asked, onAnother = { asked = EveningQuestion.another(asked) }, onSaved = onSaved)
     }
     Spacer(Modifier.height(24.dp))
     val context = LocalContext.current
@@ -284,7 +296,10 @@ private fun ColumnScope.SpaceHome(
         TextButton(onClick = { showBackup = true }) { Text("🔐 Backup") }
         TextButton(onClick = { showModels = !showModels }) { Text(if (showModels) "Hide models" else "Models") }
     }
-    TextButton(onClick = onOtherFolder) { Text("Use another folder") }
+    Row(horizontalArrangement = Arrangement.Center) {
+        TextButton(onClick = { showSpecials = true }) { Text("🎉 Special days") }
+        TextButton(onClick = onOtherFolder) { Text("Use another folder") }
+    }
 }
 
 @Composable

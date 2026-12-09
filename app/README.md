@@ -14,6 +14,9 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
 - **Saving.** The recording goes into the space as `audio/…/s-….m4a` plus a night note marked
   `status: recorded`. Until that has worked, it waits in app-private storage and the app
   retries every time it opens, so a missing folder or a crash never loses a night.
+- **Nights.** Under the button is every night in the space, newest first, with its moments and
+  a ▶ to play the recording. The list is rebuilt from the folder each time the app comes back
+  to the screen, so nights copied over from the Mac show up.
 - **Processing** (transcription and moments) comes in M2. For now, copy the space to the Mac
   and run `d2g reprocess <night> --retranscribe`.
 

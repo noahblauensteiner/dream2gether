@@ -47,7 +47,7 @@ are folded in here.
 | B-102 | Space folder: pick it via the system folder picker, create a new space or open an existing one | Instrumented or unit tests on the file layer | ✅ |
 | B-103 | Recorder: foreground service (microphone type), AAC `.m4a`, notification, auto-stop on silence and at the cap, long-press cancel | Unit tests for the auto-stop logic | ✅ |
 | B-104 | On stop: write the audio and a bare night note into the space | Test with a fake recorder | ✅ |
-| B-105 | Nights list built from the files, plus playback; rebuild the index when the folder changes | UI test or screenshot | 🔨 |
+| B-105 | Nights list built from the files, plus playback; rebuild the index when the folder changes | UI test or screenshot | ✅ |
 | B-106 | Phone test: install the APK, record 2 nights, copy the folder to the laptop, open it in Obsidian | Your OK | ⏸ |
 
 ## V1: M2 On-device processing

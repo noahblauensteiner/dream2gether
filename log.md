@@ -2,6 +2,19 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 16:20 UTC · B-105 nights list + playback ✅
+- B-103/104 CI green.
+- App home: record button on top, under it all nights newest first:
+  "Wed 7 Oct · 22:50 · 6 min · Sam" + moments (or "Recorded · not processed yet") + ▶ play.
+- Play straight from space folder. One at a time. Tap again = stop.
+- List rebuilt from files every time app comes back → stuff copied from Mac shows up.
+- First real UI test (Robolectric) on GitHub. Robolectric's own download broke on GitHub →
+  me let Gradle fetch its Android jar instead. 3 tries, then green.
+- 105 tests here + app tests on GitHub, all green.
+- **Try on phone:** new APK → open space → list shows nights? ▶ plays? Copy demo vault from Mac
+  onto phone → 12 October nights show?
+- M1 done except B-106 (your phone test ⏸). Next: B-201 whisper.cpp on Android.
+
 ## 2026-12-09 15:52 UTC · B-103 recorder + B-104 save to space ✅
 - B-102 CI green.
 - Phone records now: big button. Tap = start/stop. Long-press while recording = throw away.

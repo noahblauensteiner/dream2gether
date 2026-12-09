@@ -53,6 +53,20 @@ dependencies {
 // UI tests need the debug-only test activity; release builds run the same code without it.
 tasks.matching { it.name == "testReleaseUnitTest" }.configureEach { enabled = false }
 
+// Robolectric's Android runtime comes through Gradle (cached, retried) instead of Robolectric's own
+// downloader, which fails on CI runners now and then. Robolectric then runs offline.
+val robolectricRuntime: Configuration by configurations.creating { isTransitive = false }
+dependencies { robolectricRuntime(libs.robolectric.android.all) }
+val robolectricJars = tasks.register<Sync>("robolectricJars") {
+    from(robolectricRuntime)
+    into(layout.buildDirectory.dir("robolectric-jars"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(robolectricJars)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric-jars").get().asFile.absolutePath)
+}
+
 // Privacy guard: the merged manifest (ours plus every library's) may only ask for the permissions
 // below, never the network, and backups must stay off. Runs as part of `check`, so CI fails if a
 // dependency sneaks anything in.

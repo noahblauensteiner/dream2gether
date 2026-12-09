@@ -1,5 +1,6 @@
 package app.dream2gether.android
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.TextFieldValue
@@ -35,8 +38,11 @@ import app.dream2gether.core.model.DateConfidence
 import app.dream2gether.core.model.Moment
 import app.dream2gether.core.model.MomentId
 import app.dream2gether.core.notes.shortDay
+import app.dream2gether.core.space.HearIt
 import app.dream2gether.core.space.Highlight
 import app.dream2gether.core.space.MomentEdits
+import app.dream2gether.core.space.SpaceLayout
+import app.dream2gether.core.space.SpaceReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,6 +72,25 @@ fun ColumnScope.MomentScreen(session: SpaceSession, id: MomentId, me: String, on
     }
     LaunchedEffect(id) { change { it.load(id) } }
 
+    // ▶️ Hear it: where in the night's recording this moment was talked about.
+    val context = LocalContext.current
+    val player = remember { NightPlayer(context) }
+    var hearing by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { onDispose { player.stop() } }
+    var hear by remember { mutableStateOf<Pair<Uri, HearIt.Window>?>(null) }
+    LaunchedEffect(moment?.audioFromMs, moment?.audioToMs) {
+        val m = moment ?: return@LaunchedEffect
+        hear = withContext(Dispatchers.IO) {
+            runCatching {
+                val store = session.store() ?: return@runCatching null
+                val night = SpaceReader.night(store, m.night) ?: return@runCatching null
+                val file = night.audioFile ?: return@runCatching null
+                val uri = session.uriOf(SpaceLayout.audio(night.id, file.substringAfterLast('.'))) ?: return@runCatching null
+                HearIt.window(m, night.durationS * 1000L)?.let { uri to it }
+            }.getOrNull()
+        }
+    }
+
     TextButton(onClick = onBack) { Text("← Back") }
     val m = moment
     if (m == null) {
@@ -78,6 +103,14 @@ fun ColumnScope.MomentScreen(session: SpaceSession, id: MomentId, me: String, on
         onPrivate = { private -> change { it.setPrivate(id, private) } },
         onSave = { title, emoji, story -> change { it.edit(id, title, emoji, story) } },
         onComment = { text -> change { it.comment(id, me, text, java.time.LocalDate.now().toKotlinLocalDate()) } },
+        hearIt = hear?.second?.label,
+        hearing = hearing,
+        onHear = {
+            hear?.let { (uri, w) ->
+                hearing = runCatching { player.toggle(id.value, uri, w.fromMs, w.toMs) { hearing = false } != null }
+                    .getOrElse { e -> problem = "Can't play it: ${e.message}"; false }
+            }
+        },
         modifier = Modifier.weight(1f),
     )
     problem?.let { Text(it, color = Color(0xFFE76F51)) }
@@ -92,6 +125,10 @@ fun MomentView(
     onSave: (title: String, emoji: String, story: String) -> Unit,
     onComment: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** `01:00–01:41`, when the moment has a stretch of recording to play. */
+    hearIt: String? = null,
+    hearing: Boolean = false,
+    onHear: () -> Unit = {},
 ) {
     // Keyed on the saved values only: tapping ⭐ doesn't throw away what you're typing.
     var emoji by remember(moment.id, moment.emoji) { mutableStateOf(moment.emoji) }
@@ -114,6 +151,10 @@ fun MomentView(
             OutlinedButton(onClick = { onPrivate(!moment.private) }) { Text(if (moment.private) "🙈 Private" else "👀 Shared") }
         }
         if (moment.private) Text("Private: stays in the space, never in recaps or exports.", color = Soft.copy(alpha = 0.6f), fontSize = 12.sp)
+        hearIt?.let {
+            Spacer(Modifier.height(4.dp))
+            OutlinedButton(onClick = onHear) { Text(if (hearing) "■ Stop" else "▶️ Hear it · $it") }
+        }
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(story, { story = it }, label = { Text("Story") }, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

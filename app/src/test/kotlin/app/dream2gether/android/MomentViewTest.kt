@@ -1,5 +1,8 @@
 package app.dream2gether.android
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -50,6 +53,19 @@ class MomentViewTest {
         assertEquals(true, star)
         assertEquals(true, private)
         assertEquals("Less salt next time.", comment)
+    }
+
+    @Test
+    fun hear_it_plays_the_moments_stretch() {
+        var heard = 0
+        var hearing by mutableStateOf(false)
+        compose.setContent {
+            MomentView(ramen, onStar = {}, onPrivate = {}, onSave = { _, _, _ -> }, onComment = {},
+                hearIt = "01:00–01:41", hearing = hearing, onHear = { heard++; hearing = !hearing })
+        }
+        compose.onNodeWithText("▶️ Hear it · 01:00–01:41").performScrollTo().performClick()
+        compose.onNodeWithText("■ Stop").assertIsDisplayed()
+        assertEquals(1, heard)
     }
 
     @Test

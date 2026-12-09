@@ -2,6 +2,15 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:34 UTC · B-303 ▶️ hear a moment ✅
+
+- Moment screen: **▶️ Hear it · 01:00–01:41**. Plays only that stretch of the night's recording, stops by itself.
+- Starts 1.5 s early (lead-in), ends 1 s late. Clamped to the recording. No end known → 30 s.
+- Tap again → ■ stop. Leave screen → stops.
+- Tests: core/cli 136 green (+2). App test for the button on CI.
+- CI: B-203c ✅, B-204 ✅ (both jobs).
+- Next: B-304 photos via Photo Picker.
+
 ## 2026-12-09 18:32 UTC · B-302 moment screen ✅
 
 - Tap moment under its night → own screen. Change emoji, title, story. Save.

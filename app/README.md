@@ -33,7 +33,8 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
 - **A moment.** Tap a moment under its night to open it: change the emoji, title or story
   (select text, then **==Highlight==**), ⭐ star it, 🙈 make it private, add 💬 comments. It's all
   saved straight into the moment note, same as editing it in Obsidian, and re-processing the
-  night never overwrites what you changed.
+  night never overwrites what you changed. **▶️ Hear it** plays just the stretch of the night's
+  recording where you talked about it (from a second before to a second after).
 - **Last night.** In the morning a card at the top shows last night's moments (all recordings
   of that evening together), or that it's still processing. When the overnight run finds
   moments, a silent notification says so; the lock screen only shows that they're ready.

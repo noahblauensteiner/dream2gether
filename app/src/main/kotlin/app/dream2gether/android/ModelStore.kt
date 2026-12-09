@@ -28,7 +28,7 @@ class ModelStore(private val context: Context) {
     /** Copies a picked file in, after checking it's a model. Call off the main thread. */
     fun import(uri: Uri, onProgress: (copied: Long, total: Long) -> Unit): InstalledModel {
         val (name, size) = nameAndSize(uri)
-        val head = context.contentResolver.openInputStream(uri)?.use { it.readNBytes(HEAD_BYTES) } ?: error("Can't read the file")
+        val head = context.contentResolver.openInputStream(uri)?.use { readHead(it) } ?: error("Can't read the file")
         val kind = Models.check(name, head)
         val part = File(dir, "$name.part")
         context.contentResolver.openInputStream(uri)?.use { input ->
@@ -58,6 +58,18 @@ class ModelStore(private val context: Context) {
         val info = ActivityManager.MemoryInfo()
         (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(info)
         return ((info.totalMem + GB / 2) / GB).toInt()
+    }
+
+    /** The file's first bytes. (InputStream.readNBytes needs Android 13; the app runs on 10.) */
+    private fun readHead(input: java.io.InputStream): ByteArray {
+        val head = ByteArray(HEAD_BYTES)
+        var got = 0
+        while (got < head.size) {
+            val n = input.read(head, got, head.size - got)
+            if (n < 0) break
+            got += n
+        }
+        return head.copyOf(got)
     }
 
     private fun nameAndSize(uri: Uri): Pair<String, Long> {

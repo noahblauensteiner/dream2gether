@@ -23,4 +23,5 @@ Fully on-device couples' favourite-moments recorder. See `docs/`.
 
 ## Build
 - `./gradlew build` (JDK 21). Modules: `core` (shared logic), `cli` (laptop tool `d2g`).
+- Android app = own Gradle build in `app/` (pulls `core` via `includeBuild("..")`): `./gradlew -p app build`. Needs Android SDK; this cloud box can't reach dl.google.com, so CI's `android` job builds it and uploads the debug APK.
 - Cloud box only: if Maven Central answers 429, add a local `~/.gradle/init.d` script pointing at `https://maven-central.storage-download.googleapis.com/maven2/`. Not in repo.

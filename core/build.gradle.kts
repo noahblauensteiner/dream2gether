@@ -5,7 +5,18 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-kotlin { jvmToolchain(21) }
+group = "app.dream2gether"
+
+kotlin {
+    jvmToolchain(21)
+    // Java 17 bytecode, so the Android app can use core too.
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
 dependencies {
     api(libs.kotlinx.serialization.json)

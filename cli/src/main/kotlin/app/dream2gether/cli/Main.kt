@@ -79,6 +79,7 @@ fun d2g(
     openStt: SttOpener = openWhisper,
     audioTools: AudioTools = Ffmpeg(),
     microphone: Microphone = JavaSoundMic,
+    secrets: Secrets = consoleSecrets,
     keys: () -> KeyInput = ::StdinKeys,
 ): CliktCommand = D2g().subcommands(
     InitSpace(),
@@ -88,6 +89,8 @@ fun d2g(
     Record(openModel, openStt, audioTools, microphone, keys),
     Recap(openModel),
     Export(audioTools),
+    BackupCommand(secrets),
+    RestoreCommand(secrets),
     Reprocess(openModel, openStt, audioTools),
     Eval(openModel),
 )

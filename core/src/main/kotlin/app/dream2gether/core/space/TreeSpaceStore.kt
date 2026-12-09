@@ -63,7 +63,10 @@ class TreeSpaceStore(private val root: DocNode) : SpaceStore {
         find(path)?.takeIf { !it.isDirectory }?.delete()
     }
 
-    override fun listFiles(dir: String): List<String> {
+    override fun listFiles(dir: String): List<String> = listFiles(dir) { false }
+
+    /** Skipped folders aren't even opened: walking a big `.stversions` through the folder picker is slow. */
+    override fun listFiles(dir: String, skipDir: (String) -> Boolean): List<String> {
         val start = find(dir) ?: return emptyList()
         if (!start.isDirectory) return emptyList()
         val prefix = parts(dir).joinToString("/")
@@ -71,7 +74,7 @@ class TreeSpaceStore(private val root: DocNode) : SpaceStore {
         fun walk(node: DocNode, at: String) {
             for (c in node.children()) {
                 val path = if (at.isEmpty()) c.name else "$at/${c.name}"
-                if (c.isDirectory) walk(c, path) else out += path
+                if (c.isDirectory) { if (!skipDir(path)) walk(c, path) } else out += path
             }
         }
         walk(start, prefix)

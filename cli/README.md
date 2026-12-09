@@ -152,6 +152,23 @@ d2g export 2026-10 --space ~/dream2gether-space --no-clips  # text and photos on
 - **Not inside the space.** It refuses `--out` inside the vault, or Obsidian would show every
   moment twice. `--replace` overwrites an earlier export of that month, and only that.
 
+## Encrypted backup
+
+Every device with the space is already a copy. This is the one that survives losing all of
+them: the whole space (notes, audio, photos, Obsidian settings) sealed with a passphrase.
+
+```sh
+d2g backup --space ~/dream2gether-space --out /Volumes/USB     # asks for a passphrase twice
+d2g restore /Volumes/USB/dream2gether-backup-2026-12-09.d2g ~/dream2gether-restored
+```
+
+- **Without the passphrase nobody can open it**, not even you, and nothing inside (names,
+  dates, file list) can be read. Pick one you'll remember; at least 8 characters.
+- **Restore goes into a new, empty folder**, then open that folder in Obsidian. A wrong
+  passphrase writes nothing.
+- **Not inside the space:** the backup would back itself up next time.
+- Syncthing's own `.stversions` and `.stfolder` are left out.
+
 ## Re-process a night
 
 Tried a better model, or a new prompt landed? Pick a night's moments again:
@@ -194,5 +211,7 @@ d2g eval --hf ggml-org/gemma-3-12b-it-GGUF -v          # show what it found
 | `d2g recap [YYYY-MM] [--no-ai] [--rewrite] [--space DIR]` | Write or refresh the month page |
 | `d2g reprocess NIGHT [--retranscribe] [--space DIR]` | Pick a night's moments again, keeping edits |
 | `d2g export [YYYY-MM] [--out DIR] [--no-clips] [--replace] [--space DIR]` | Month handover bundle: folder + zip |
+| `d2g backup [--out DIR] [--space DIR]` | Whole space → encrypted `.d2g` file |
+| `d2g restore FILE DIR` | Encrypted `.d2g` file → space in a new folder |
 | `d2g eval [--save] [-v]` | Score a model on the pretend chats in `eval/cases` |
 | `d2g --help` | All commands and options |

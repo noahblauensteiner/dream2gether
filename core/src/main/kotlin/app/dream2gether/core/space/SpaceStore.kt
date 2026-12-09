@@ -15,6 +15,13 @@ interface SpaceStore {
 
     /** Files (not folders) under [dir], recursively, as space-relative paths. */
     fun listFiles(dir: String): List<String>
+
+    /** Like [listFiles], without going into folders [skipDir] says no to (it gets their space-relative path). */
+    fun listFiles(dir: String, skipDir: (String) -> Boolean): List<String> =
+        listFiles(dir).filterNot { path ->
+            val parts = path.split('/')
+            (1 until parts.size).any { skipDir(parts.take(it).joinToString("/")) }
+        }
 }
 
 /** For tests and previews. */

@@ -2,6 +2,23 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 19:07 UTC · B-405a Encrypted backup (Mac) ✅
+
+- B-405 split: **a** = format + Mac (this), **b** = phone + monthly reminder.
+- `d2g backup --out /Volumes/USB` → `dream2gether-backup-2026-12-09.d2g`. Whole space: notes, audio, photos, Obsidian settings.
+- `d2g restore FILE NEWDIR` → space back, open in Obsidian.
+- Crypto: passphrase → PBKDF2-SHA256 (600k rounds) → AES-256-GCM, 1 MiB chunks. Only Java's built-in crypto, no new library.
+- Without passphrase: nothing readable, not even names or file list. Tested.
+- Wrong passphrase → nothing written. Cut-off / tampered / padded file → refuses. Tested.
+- Passphrase ≥ 8 chars, asked twice, never echoed. Backup refuses to sit inside the space.
+- Tests: core/cli 179 green (+15).
+- **Try on Mac:**
+  1. `d2g backup --space ~/dream2gether-demo` (passphrase twice) → file on Desktop.
+  2. `d2g restore ~/Desktop/dream2gether-backup-*.d2g ~/dream2gether-restored`
+  3. Open `~/dream2gether-restored` in Obsidian: same as the demo.
+  4. Try a wrong passphrase once: it says so, folder stays empty.
+- Next: B-405b, backup on the phone + monthly reminder.
+
 ## 2026-12-09 19:02 UTC · B-404b Month export on the phone ✅
 
 - 🎁 Wrapped → under story: 🔊 clips switch + **📦 Export Oct**. Then **Share** or **Save to…**.

@@ -87,7 +87,8 @@ are folded in here.
 | B-403 | Recap story screen ("Month Wrapped") | ✅ |
 | B-404a | Handover export: core renders `fav-moments-YYYY-MM.md` per [format](docs/journal-handover-format.md); `d2g export` on the Mac writes folder + zip, ffmpeg cuts clips | ✅ |
 | B-404b | Handover export on the phone: same bundle, clips cut without re-encoding, shared as a zip | ✅ |
-| B-405 | Encrypted backup and restore, plus a monthly reminder | ⬜ |
+| B-405a | Encrypted backup: core `.d2g` format (chunked AES-GCM, PBKDF2) + `d2g backup` / `d2g restore` on the Mac | ✅ |
+| B-405b | Backup and restore on the phone (save with the file picker, restore into an empty folder), plus a gentle monthly reminder on Home | ⬜ |
 
 ## V1: M5 Habit
 

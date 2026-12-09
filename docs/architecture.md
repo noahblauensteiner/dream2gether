@@ -259,6 +259,14 @@ FileSeen  path, modified_at, hash        (to notice synced changes)
   encrypted with a passphrase you choose. A gentle monthly reminder nudges you.
 - **New phone:** copy the space folder onto it (or add it to Syncthing later), or restore the
   archive.
+- **The `.d2g` format** (`core/backup/Backup.kt`): a short header (magic, PBKDF2-HMAC-SHA256
+  iterations and salt, nonce prefix, chunk size), then the space as a zip, cut into 1 MiB chunks.
+  Each chunk is AES-256-GCM with the header as associated data and a nonce made of the prefix,
+  the chunk number and a last-chunk flag. So:
+  - a wrong passphrase fails on the first chunk, before anything is written;
+  - reordered, dropped, cut-off or padded chunks fail;
+  - a big space never sits in memory, on the phone or the Mac.
+  - Syncthing's `.stversions` and `.stfolder` are left out; everything else goes in.
 
 ## V2: the bedside box
 

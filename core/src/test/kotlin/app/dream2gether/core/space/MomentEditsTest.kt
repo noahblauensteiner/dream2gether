@@ -6,6 +6,7 @@ import app.dream2gether.core.model.Comment
 import app.dream2gether.core.model.Member
 import app.dream2gether.core.model.NightId
 import app.dream2gether.core.model.Space
+import app.dream2gether.core.notes.MomentNote
 import app.dream2gether.core.process.NightProcessor
 import app.dream2gether.core.process.NightReprocessor
 import app.dream2gether.core.process.TypedChat
@@ -14,6 +15,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.UtcOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
@@ -68,6 +71,28 @@ class MomentEditsTest {
         assertTrue(m.private)
         assertEquals(listOf(Comment("Kim", "10 Dec", "Next time: less salt.")), m.comments)
         assertEquals(m.generatedHash, MomentHash.of(m))
+    }
+
+    @Test
+    fun `photos are copied in with the next free number and can be taken out`() {
+        val store = space()
+        val id = SpaceReader.moments(store).single().id
+        val edits = MomentEdits(store)
+        edits.addPhoto(id, byteArrayOf(1, 2), "JPEG")
+        val m = edits.addPhoto(id, byteArrayOf(3))
+        val first = "${id.value}-1.jpg"
+        val second = "${id.value}-2.jpg"
+        assertEquals(listOf(first, second), m.photos)
+        assertEquals("photos/2026-12/$first", SpaceLayout.photoPath(first))
+        assertEquals(listOf<Byte>(1, 2), store.files["photos/2026-12/$first"]!!.toList())
+        assertEquals("![[$first]]", MomentNote.write(m).lines().first { it.startsWith("![[") })
+
+        edits.removePhoto(id, first)
+        assertEquals(listOf(second), edits.load(id).photos)
+        assertFalse(store.exists("photos/2026-12/$first"))
+        assertEquals(listOf("${id.value}-3.jpg"), edits.addPhoto(id, byteArrayOf(4)).photos.drop(1), "numbers aren't reused")
+        assertEquals(m.generatedHash, MomentHash.of(edits.load(id)), "photos don't count as edits")
+        assertNull(SpaceLayout.photoPath("IMG_2041.jpeg"))
     }
 
     @Test

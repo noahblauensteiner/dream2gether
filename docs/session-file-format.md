@@ -39,7 +39,8 @@ dream2gether-space/
 - **Unique names.**
   - Night notes are `s-{date}-{HHmm}-{member}`.
   - Moment notes are `m-{happened_on}-{slug}-{4 random chars}`.
-  - Photos are `{moment id}-{n}`.
+  - Photos are `{moment id}-{n}`. The app re-encodes them as JPEG (at most 2048 px, no EXIF, so
+    no GPS) before copying them in.
 
   So two devices never create the same file name. Copying folders back and forth never clashes
   on new files.

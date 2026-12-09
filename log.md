@@ -2,6 +2,16 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:36 UTC · B-304 photos on moments ✅
+
+- Moment screen: **📷 Add photos** → system photo picker. No photo permission. Up to 10 at once.
+- Each photo: JPEG, max 2048 px, EXIF gone (no GPS in the shared folder). HEIC → JPEG, so Obsidian shows it.
+- Saved as `photos/2026-12/m-…-1.jpg`, embedded `![[…]]` in the moment note. Numbers never reused.
+- Thumbnails on the screen, **Remove** takes it out + deletes the file.
+- Photos don't count as edits (re-run keeps them anyway).
+- Tests: core/cli 137 green (+1). App photo-row test on CI.
+- Next: B-305 collections ("Add to…").
+
 ## 2026-12-09 18:34 UTC · B-303 ▶️ hear a moment ✅
 
 - Moment screen: **▶️ Hear it · 01:00–01:41**. Plays only that stretch of the night's recording, stops by itself.

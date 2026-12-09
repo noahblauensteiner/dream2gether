@@ -37,6 +37,30 @@ class MomentEdits(private val store: SpaceStore) {
         return save(m.copy(comments = m.comments + Comment(author.trim(), date, text.trim())))
     }
 
+    /**
+     * Copies a photo into `photos/YYYY-MM/` as `{moment id}-{n}.{extension}` (the next free n) and
+     * embeds it in the moment. [bytes] are the finished file (the app re-encodes to JPEG first).
+     */
+    fun addPhoto(id: MomentId, bytes: ByteArray, extension: String = "jpg"): Moment {
+        val m = load(id)
+        val ext = extension.lowercase().removePrefix(".").let { if (it == "jpeg") "jpg" else it }
+        val taken = m.photos.mapNotNull { Regex("""^${Regex.escape(m.id.value)}-(\d+)\.""").find(it)?.groupValues?.get(1)?.toInt() }
+        var n = (taken.maxOrNull() ?: 0) + 1
+        while (store.exists(SpaceLayout.photo(id, n, ext))) n++
+        val path = SpaceLayout.photo(id, n, ext)
+        store.writeBytes(path, bytes)
+        return save(m.copy(photos = m.photos + path.substringAfterLast('/')))
+    }
+
+    /** Takes the photo out of the moment; deletes the file too if the app made it. */
+    fun removePhoto(id: MomentId, name: String): Moment {
+        val m = load(id)
+        if (name !in m.photos) return m
+        val saved = save(m.copy(photos = m.photos - name))
+        SpaceLayout.photoPath(name)?.let(store::delete)
+        return saved
+    }
+
     /** Writes the moment and keeps its night note's list label (`🍜 Ramen from scratch`) in step. */
     private fun save(m: Moment): Moment {
         store.writeText(SpaceLayout.momentNote(m.id), MomentNote.write(m))

@@ -69,6 +69,21 @@ class MomentViewTest {
     }
 
     @Test
+    fun photos_can_be_added_and_removed() {
+        var added = 0
+        var removed: String? = null
+        val withPhoto = ramen.copy(photos = listOf("m-2026-10-07-ramen-n9qe-1.jpg"))
+        compose.setContent {
+            MomentView(withPhoto, onStar = {}, onPrivate = {}, onSave = { _, _, _ -> }, onComment = {},
+                onAddPhotos = { added++ }, onRemovePhoto = { removed = it })
+        }
+        compose.onNodeWithText("📷 Add photos").performScrollTo().performClick()
+        compose.onNodeWithText("Remove").performScrollTo().performClick()
+        assertEquals(1, added)
+        assertEquals("m-2026-10-07-ramen-n9qe-1.jpg", removed)
+    }
+
+    @Test
     fun save_is_enabled_once_something_changed() {
         var saved: Triple<String, String, String>? = null
         compose.setContent { MomentView(ramen, onStar = {}, onPrivate = {}, onSave = { t, e, s -> saved = Triple(t, e, s) }, onComment = {}) }

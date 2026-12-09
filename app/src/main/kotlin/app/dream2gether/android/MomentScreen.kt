@@ -2,6 +2,13 @@ package app.dream2gether.android
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -27,7 +34,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
@@ -77,6 +87,23 @@ fun ColumnScope.MomentScreen(session: SpaceSession, id: MomentId, me: String, on
     val player = remember { NightPlayer(context) }
     var hearing by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { player.stop() } }
+    // 📷 Photos: picked with the system photo picker (no permission), re-encoded, copied into the space.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PHOTOS)) { uris ->
+        if (uris.isNotEmpty()) change { edits ->
+            uris.fold(edits.load(id)) { _, uri -> edits.addPhoto(id, PhotoImport.toJpeg(context, uri)) }
+        }
+    }
+    var thumbs by remember { mutableStateOf<Map<String, ImageBitmap>>(emptyMap()) }
+    LaunchedEffect(moment?.photos) {
+        val names = moment?.photos ?: return@LaunchedEffect
+        thumbs = withContext(Dispatchers.IO) {
+            names.mapNotNull { name ->
+                val uri = SpaceLayout.photoPath(name)?.let(session::uriOf) ?: return@mapNotNull null
+                PhotoImport.thumbnail(context, uri)?.let { name to it }
+            }.toMap()
+        }
+    }
+
     var hear by remember { mutableStateOf<Pair<Uri, HearIt.Window>?>(null) }
     LaunchedEffect(moment?.audioFromMs, moment?.audioToMs) {
         val m = moment ?: return@LaunchedEffect
@@ -103,6 +130,9 @@ fun ColumnScope.MomentScreen(session: SpaceSession, id: MomentId, me: String, on
         onPrivate = { private -> change { it.setPrivate(id, private) } },
         onSave = { title, emoji, story -> change { it.edit(id, title, emoji, story) } },
         onComment = { text -> change { it.comment(id, me, text, java.time.LocalDate.now().toKotlinLocalDate()) } },
+        thumbs = thumbs,
+        onAddPhotos = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onRemovePhoto = { name -> change { it.removePhoto(id, name) } },
         hearIt = hear?.second?.label,
         hearing = hearing,
         onHear = {
@@ -129,6 +159,9 @@ fun MomentView(
     hearIt: String? = null,
     hearing: Boolean = false,
     onHear: () -> Unit = {},
+    thumbs: Map<String, ImageBitmap> = emptyMap(),
+    onAddPhotos: () -> Unit = {},
+    onRemovePhoto: (String) -> Unit = {},
 ) {
     // Keyed on the saved values only: tapping ⭐ doesn't throw away what you're typing.
     var emoji by remember(moment.id, moment.emoji) { mutableStateOf(moment.emoji) }
@@ -169,6 +202,21 @@ fun MomentView(
             Text("“$it”", color = Gold, fontStyle = FontStyle.Italic)
         }
         Spacer(Modifier.height(16.dp))
+        Text("📷 Photos", color = Soft, fontSize = 15.sp)
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            moment.photos.forEach { name ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(modifier = Modifier.size(96.dp), contentAlignment = Alignment.Center) {
+                        val thumb = thumbs[name]
+                        if (thumb != null) Image(thumb, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.size(96.dp))
+                        else Text("🖼️", fontSize = 32.sp)
+                    }
+                    TextButton(onClick = { onRemovePhoto(name) }) { Text("Remove", fontSize = 12.sp) }
+                }
+            }
+        }
+        TextButton(onClick = onAddPhotos) { Text("📷 Add photos") }
+        Spacer(Modifier.height(16.dp))
         Text("💬 Comments", color = Soft, fontSize = 15.sp)
         moment.comments.forEach { c ->
             Text("${c.author} · ${c.date}: ${c.text}", color = Soft.copy(alpha = 0.85f), fontSize = 14.sp, modifier = Modifier.padding(vertical = 3.dp))
@@ -186,3 +234,5 @@ private fun details(m: Moment): String = listOfNotNull(
     m.people.takeIf { it.isNotEmpty() }?.joinToString(", "),
     m.places.takeIf { it.isNotEmpty() }?.joinToString(", ") { "📍 $it" },
 ).joinToString(" · ")
+
+private const val MAX_PHOTOS = 10

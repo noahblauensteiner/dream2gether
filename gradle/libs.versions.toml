@@ -13,8 +13,8 @@ documentfile = "1.0.1"
 kotlinx-coroutines = "1.10.2"
 lifecycle = "2.8.7"
 robolectric = "4.14.1"
-# The Android 14 runtime Robolectric 4.14.1 runs tests on (its PREINSTRUMENTED_VERSION 7). Change both together.
-robolectric-android-all = "14-robolectric-10818077-i7"
+# The Android 15 runtime Robolectric 4.14.1 runs tests on (its PREINSTRUMENTED_VERSION 7). Change both together.
+robolectric-android-all = "15-robolectric-12650502-i7"
 androidx-test-ext-junit = "1.2.1"
 
 [libraries]

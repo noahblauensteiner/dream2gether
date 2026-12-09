@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 
 /** The nights list renders rows from the files' data and plays the one you tap (B-105). */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34])
+@Config(sdk = [35])
 class NightsListTest {
     @get:Rule val compose = createComposeRule()
 

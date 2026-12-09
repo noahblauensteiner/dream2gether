@@ -2,6 +2,20 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 15:16 UTC · B-101 Android app skeleton ✅
+- B-010 CI green.
+- Cloud box can't reach Google's Android downloads. So app = own Gradle build in `app/`, GitHub builds it.
+  Uses same `core` brain as Mac tool.
+- App now: dark night screen 🌙, "Record (coming soon)". Real recording = B-103.
+- Privacy locked at build: no internet permission (removed even if library asks), no cloud backup,
+  no phone-to-phone copy. Guard task fails build if that ever changes. Ran green on GitHub.
+- First CI try green: build + android jobs. APK artifact uploaded (~9 MB).
+- **Try on phone:**
+  1. GitHub → Actions → CI → latest run → Artifacts → `dream2gether-debug-apk`, unzip
+  2. `adb install app-debug.apk` or copy to phone + open (allow install once)
+  3. App opens dark screen? Settings → Apps → dream2gether → no network permission?
+- Next: B-102 space folder picker.
+
 ## 2026-12-09 14:56 UTC · B-010 d2g eval ✅
 - B-009 CI green.
 - `d2g eval --hf <model>`: runs AI on 5 pretend chats, scores 0–100.

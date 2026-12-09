@@ -10,7 +10,10 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
 - **Record.** Tap the big button. Recording runs as a foreground service with a notification,
   so it keeps going with the screen off. Tap again (or **Stop** in the notification) to end
   it. It also stops by itself after a few quiet minutes or at 30 minutes. Long-press while
-  recording to throw it away.
+  recording to throw it away. While you talk the screen dims to almost black, so it doesn't
+  light up the bedroom; it comes back when you stop.
+- **TalkBack.** The big button reads "Record" / "Stop recording, 3:12" (long-press action:
+  throw it away). Symbol buttons (−, +, ✕) have spoken labels, and screen titles are headings.
 - **Tonight's question.** Above the button: the same question on both phones and the Mac
   (`d2g question`). Most nights the default, every 4th night one from the bank, Sundays the
   weekend, the last day of the month the moment of the month, and your special days their own.

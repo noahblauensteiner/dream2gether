@@ -2,6 +2,15 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 19:30 UTC · B-504 Polish ✅
+
+- Big record button now real button for TalkBack: says "Record" / "Stop recording, 3:12". Long-press action "throw the recording away" in TalkBack menu too.
+- Screen dims near black while recording (bedroom stays dark). Back to normal on stop.
+- −, +, ✕ buttons get spoken labels. Screen titles marked as headings (TalkBack jumps between them).
+- Empty states checked: nights, collections, special days, conflicts all already say something friendly.
+- Tests: new label test (bedtime). App checked on CI. Core/cli unchanged (203).
+- V1 backlog now done except ⏸ items waiting for Noah: B-012, B-013, B-106, B-206.
+
 ## 2026-12-09 19:27 UTC · B-505 Cloud-folder warning ✅
 
 - Export "Save to…" picks Drive / OneDrive / Dropbox / other app → ⚠️ "not this phone, export isn't encrypted" → **Save anyway** or **Cancel** (cancel removes the empty file the picker made).

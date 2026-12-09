@@ -32,6 +32,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.documentfile.provider.DocumentFile
@@ -119,7 +121,7 @@ fun BackupView(lastLabel: String, state: BackupState, onBackup: (CharArray) -> U
     var first by remember { mutableStateOf("") }
     var again by remember { mutableStateOf("") }
     Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Text("🔐 Encrypted backup", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        Text("🔐 Encrypted backup", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
         Text(lastLabel, color = Soft.copy(alpha = 0.7f), fontSize = 13.sp)
         Spacer(Modifier.height(12.dp))
         Text(

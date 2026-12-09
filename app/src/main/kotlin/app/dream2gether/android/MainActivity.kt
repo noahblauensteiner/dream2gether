@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -354,7 +356,8 @@ private fun ColumnScope.SpaceHome(
 
 @Composable
 private fun Title(text: String) =
-    Text(text, style = MaterialTheme.typography.headlineSmall, color = Night.onBackground, textAlign = TextAlign.Center)
+    Text(text, style = MaterialTheme.typography.headlineSmall, color = Night.onBackground, textAlign = TextAlign.Center,
+        modifier = Modifier.semantics { heading() })
 
 @Composable
 private fun Body(text: String) = Text(

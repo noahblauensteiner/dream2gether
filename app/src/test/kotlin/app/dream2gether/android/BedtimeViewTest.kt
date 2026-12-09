@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,6 +39,16 @@ class BedtimeViewTest {
         compose.onNodeWithText("Notifications are off").assertIsDisplayed()
         compose.onNodeWithText("+").performClick()
         compose.onNodeWithText("−").performClick()
+        assertEquals(listOf(1, -1), steps)
+    }
+
+    @Test
+    fun step_buttons_have_spoken_labels() {
+        // TalkBack reads these instead of "plus" / "minus" (B-504).
+        val steps = mutableListOf<Int>()
+        compose.setContent { BedtimeView(on = true, time = "22:30", note = null, onToggle = {}, onStep = { steps += it }) }
+        compose.onNodeWithContentDescription("15 minutes later").performClick()
+        compose.onNodeWithContentDescription("15 minutes earlier").performClick()
         assertEquals(listOf(1, -1), steps)
     }
 }

@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.dream2gether.core.model.Collection
@@ -153,7 +155,7 @@ fun CollectionView(
                     modifier = Modifier.weight(1f).clickable { onOpenMoment(item.id) }.padding(vertical = 6.dp))
                 TextButton(enabled = i > 0, onClick = { onMove(item.id, -1) }) { Text("↑") }
                 TextButton(enabled = i < items.lastIndex, onClick = { onMove(item.id, 1) }) { Text("↓") }
-                TextButton(onClick = { onRemove(item.id) }) { Text("✕") }
+                TextButton(onClick = { onRemove(item.id) }) { Text("✕", modifier = Modifier.semantics { contentDescription = "Remove from collection" }) }
             }
         }
     }

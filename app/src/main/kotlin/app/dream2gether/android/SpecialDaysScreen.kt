@@ -24,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.dream2gether.core.questions.EveningQuestion
@@ -72,7 +75,7 @@ fun SpecialDaysView(lines: List<String>, problem: String?, onAdd: (String) -> Un
     var name by remember { mutableStateOf("") }
     var question by remember { mutableStateOf("") }
     Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Text("🎉 Special days", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        Text("🎉 Special days", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
         Text("On these evenings the app asks its own question. Both phones see them (they live in space.md).", color = Soft, fontSize = 14.sp)
         Spacer(Modifier.height(12.dp))
         if (lines.isEmpty()) Text("None yet. Your anniversary? Birthdays?", color = Soft.copy(alpha = 0.7f))
@@ -88,7 +91,7 @@ fun SpecialDaysView(lines: List<String>, problem: String?, onAdd: (String) -> Un
                         Text(day.question ?: EveningQuestion.forEvening(sampleDate(day), listOf(day)).text, color = Soft.copy(alpha = 0.6f), fontSize = 12.sp)
                     }
                 }
-                TextButton(onClick = { onRemove(line) }) { Text("✕") }
+                TextButton(onClick = { onRemove(line) }) { Text("✕", modifier = Modifier.semantics { contentDescription = "Remove special day" }) }
             }
         }
         Spacer(Modifier.height(16.dp))

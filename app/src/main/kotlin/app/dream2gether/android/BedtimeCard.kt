@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -72,9 +74,9 @@ fun BedtimeView(on: Boolean, time: String, note: String?, onToggle: (Boolean) ->
         }
         if (on) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { onStep(-1) }) { Text("−", fontSize = 20.sp) }
+                TextButton(onClick = { onStep(-1) }) { Text("−", fontSize = 20.sp, modifier = Modifier.semantics { contentDescription = "15 minutes earlier" }) }
                 Text(time, color = Gold, fontSize = 20.sp)
-                TextButton(onClick = { onStep(1) }) { Text("+", fontSize = 20.sp) }
+                TextButton(onClick = { onStep(1) }) { Text("+", fontSize = 20.sp, modifier = Modifier.semantics { contentDescription = "15 minutes later" }) }
             }
             Text(
                 "Around $time with tonight's question (it may come up to 15 minutes late). " +

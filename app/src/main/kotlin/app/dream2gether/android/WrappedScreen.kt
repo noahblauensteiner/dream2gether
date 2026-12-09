@@ -38,6 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.dream2gether.core.notes.MonthNote
@@ -245,7 +247,7 @@ fun WrappedView(pages: List<WrappedStory.Page>, modifier: Modifier = Modifier) {
             ) {
                 Text(p.emoji, fontSize = 64.sp)
                 Spacer(Modifier.height(16.dp))
-                Text(p.headline, color = Gold, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                Text(p.headline, color = Gold, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
                 Spacer(Modifier.height(16.dp))
                 p.lines.forEach { Text(it, color = Soft, fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 4.dp)) }
             }

@@ -55,7 +55,7 @@ are folded in here.
 | ID | Item | Done when | Status |
 |---|---|---|---|
 | B-201a | whisper.cpp built into the app (NDK + CMake in CI, pinned release), JNI binding behind `SpeechToText`, WAV reader in `core` | CI builds the native library and checks its JNI symbols; WAV tests | ✅ |
-| B-201b | Model import: pick a `ggml-*.bin` with the file picker, copy it into app-private storage (never the space), list installed models | Unit tests on the model list; app builds | 🔨 |
+| B-201b | Model import: pick a `ggml-*.bin` with the file picker, copy it into app-private storage (never the space), list installed models | Unit tests on the model list; app builds | ✅ |
 | B-202 | Decode `.m4a` to 16 kHz mono PCM with MediaCodec (to a temporary WAV) | Unit test on the resampling | ⬜ |
 | B-201c | "Transcribe" a recorded night on the phone: decode, whisper, transcript into the night note (`status: transcribed`) | App builds; you check it on your phone with B-206 | ⬜ |
 | B-203 | On-device LLM engine (LiteRT-LM or llama.cpp) with constrained JSON output; model import | Extracts from a synthetic transcript | ⬜ |

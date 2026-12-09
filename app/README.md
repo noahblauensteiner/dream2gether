@@ -17,6 +17,10 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
 - **Nights.** Under the button is every night in the space, newest first, with its moments and
   a ▶ to play the recording. The list is rebuilt from the folder each time the app comes back
   to the screen, so nights copied over from the Mac show up.
+- **Models.** Tap **Models**, then **Add model**, and pick a whisper.cpp `ggml-….bin` you
+  copied onto the phone (from the Mac's `~/d2g-models`, for example). It's checked, then copied
+  into the app's own storage, never into the space. The app picks the biggest one your phone's
+  memory can take.
 - **Processing** (transcription and moments) comes in M2. For now, copy the space to the Mac
   and run `d2g reprocess <night> --retranscribe`.
 

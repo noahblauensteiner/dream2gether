@@ -2,6 +2,17 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 17:03 UTC · B-201b model import ✅
+- B-201a CI green.
+- App: "Models" → "Add model" → file picker → pick `ggml-….bin` → copied into app's own storage (never space folder).
+- Checks file before copy: name + whisper header. Wrong file → clear error, nothing copied.
+- Progress shown while copying (big files). Remove button.
+- App picks biggest speech model your phone RAM allows (8 GB phone → turbo, 4 GB → base…).
+- GitHub's code checker (lint) caught my bug: used an Android 13-only call, app supports Android 10. Fixed.
+- 112 tests here + 5 app tests on GitHub, all green.
+- **Try on phone:** copy `~/d2g-models/ggml-small.en-q5_1.bin` (or any ggml) to phone Downloads → app → Models → Add model.
+- Next: B-202 turn m4a into 16 kHz for whisper.
+
 ## 2026-12-09 16:42 UTC · B-201a whisper.cpp inside the app ✅
 - B-105 CI green.
 - B-201 too big → cut in 4: B-201a native build, B-201b model import, B-202 m4a → 16 kHz, B-201c transcribe button.

@@ -1,5 +1,8 @@
 package app.dream2gether.android
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -26,6 +29,8 @@ class NightsListTest {
             listOf("🍜 Ramen from scratch"), 12, "audio/2026-10/s-2026-10-07-2250-sam.m4a"),
         NightRow(NightId("s-2026-10-08-2310-noah"), "Thu 8 Oct", "23:10", 3, "Noah", NightStatus.RECORDED,
             emptyList(), 0, "audio/2026-10/s-2026-10-08-2310-noah.m4a"),
+        NightRow(NightId("s-2026-10-09-2240-sam"), "Fri 9 Oct", "22:40", 8, "Sam", NightStatus.TRANSCRIBED,
+            emptyList(), 21, "audio/2026-10/s-2026-10-09-2240-sam.m4a"),
     )
 
     @Test
@@ -43,11 +48,29 @@ class NightsListTest {
     fun recorded_nights_offer_transcribe_and_show_progress() {
         var asked: String? = null
         compose.setContent {
-            NightsList(rows, playing = null, onPlay = {}, jobs = mapOf("s-2026-10-07-2250-sam" to "Transcribing… keep the app open"), onTranscribe = { asked = it.id.value })
+            NightsList(rows, playing = null, onPlay = {}, jobs = mapOf("s-2026-10-07-2250-sam" to NightJob(NightJobs.TRANSCRIBING, running = true)), onTranscribe = { asked = it.id.value })
         }
         compose.onNodeWithText("Transcribing… keep the app open").assertIsDisplayed()
         compose.onNodeWithText("Transcribe").performClick()
         assertEquals("s-2026-10-08-2310-noah", asked)
+    }
+
+    @Test
+    fun transcribed_nights_offer_pick_moments_unless_busy() {
+        var asked: String? = null
+        var jobs by mutableStateOf(emptyMap<String, NightJob>())
+        compose.setContent { NightsList(rows, playing = null, onPlay = {}, jobs = jobs, onPickMoments = { asked = it.id.value }) }
+        compose.onNodeWithText("Transcribed · 21 lines · moments next").assertIsDisplayed()
+        compose.onNodeWithText("Pick moments").performClick()
+        assertEquals("s-2026-10-09-2240-sam", asked)
+
+        jobs = mapOf("s-2026-10-09-2240-sam" to NightJob(NightJobs.PICKING, running = true))
+        compose.onNodeWithText("Picking moments… keep the app open").assertIsDisplayed()
+        compose.onNodeWithText("Pick moments").assertDoesNotExist()
+
+        jobs = mapOf("s-2026-10-09-2240-sam" to NightJob("⚠️ The chat is too long for the model's context", running = false))
+        compose.onNodeWithText("⚠️ The chat is too long for the model's context").assertIsDisplayed()
+        compose.onNodeWithText("Pick moments").assertIsDisplayed()
     }
 
     @Test

@@ -25,9 +25,11 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   take.
 - **Transcribe.** A recorded night shows **Transcribe**. Tapping it decodes the recording and
   runs whisper.cpp on the phone; the transcript goes into the night note
-  (`status: transcribed`). Keep the app open while it runs (overnight processing comes with
-  B-204). Picking the moments on the phone comes with B-203c; until then, copy the space to the
-  Mac and run `d2g reprocess <night>`.
+  (`status: transcribed`). If a moment-picking model is installed, it then picks the moments
+  right away with llama.cpp, the same way the Mac does (`status: extracted`; one note per moment
+  under `moments/`). Keep the app open while it runs (overnight processing comes with B-204).
+- **Pick moments.** A transcribed night without moments (say, you added the `.gguf` later, or
+  picking failed) shows **Pick moments**. Edited or ⭐ moments are kept if you run it again.
 
 **Privacy, enforced at build time**
 

@@ -2,6 +2,16 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:19 UTC · B-203c phone picks the moments ✅
+
+- Transcribe now goes on by itself: whisper done → frees it → llama picks moments. Same code as Mac.
+- No moment model yet, or picking failed: night shows **Pick moments**. Error stays on the row.
+- One model in memory at a time.
+- Context sized per chat: short night small (4k tokens, less RAM), 30-min night still fits (cap 16k).
+- Tests: core/cli green (+3 context tests). New app test for the button. App tests run on CI.
+- Real phone run waits for you (B-206).
+- Next: B-204 overnight job while charging + "process now".
+
 ## 2026-12-09 18:16 UTC · B-203b phone takes moment-picking model ✅ (+ B-205)
 
 - Models → Add model now takes `….gguf` too (llama.cpp). Header must say `GGUF`, else rejected.

@@ -29,8 +29,9 @@ fun NightsList(
     playing: String?,
     onPlay: (NightRow) -> Unit,
     modifier: Modifier = Modifier,
-    jobs: Map<String, String> = emptyMap(),
+    jobs: Map<String, NightJob> = emptyMap(),
     onTranscribe: (NightRow) -> Unit = {},
+    onPickMoments: (NightRow) -> Unit = {},
 ) {
     if (nights.isEmpty()) {
         Text("No nights yet. Tonight's the first one 🌙", color = Soft.copy(alpha = 0.6f), modifier = modifier)
@@ -38,27 +39,38 @@ fun NightsList(
     }
     LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items(nights, key = { it.id.value }) { night ->
-            NightItem(night, night.id.value == playing, onPlay, jobs[night.id.value], onTranscribe)
+            NightItem(night, night.id.value == playing, onPlay, jobs[night.id.value], onTranscribe, onPickMoments)
         }
     }
 }
 
 @Composable
-private fun NightItem(night: NightRow, isPlaying: Boolean, onPlay: (NightRow) -> Unit, job: String?, onTranscribe: (NightRow) -> Unit) {
+private fun NightItem(
+    night: NightRow,
+    isPlaying: Boolean,
+    onPlay: (NightRow) -> Unit,
+    job: NightJob?,
+    onTranscribe: (NightRow) -> Unit,
+    onPickMoments: (NightRow) -> Unit,
+) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
             Text("${night.day} · ${night.time} · ${night.minutes} min · ${night.recordedBy}", color = Soft, fontSize = 15.sp)
             val detail = when {
-                job != null -> job
+                job != null -> job.text
                 night.moments.isNotEmpty() -> night.moments.joinToString("   ")
                 night.status == NightStatus.RECORDED -> "Recorded · not processed yet"
                 night.status == NightStatus.TRANSCRIBED -> "Transcribed · ${night.lines} lines · moments next"
                 else -> "No favourite moments in this one"
             }
             Text(detail, color = Soft.copy(alpha = 0.65f), fontSize = 13.sp)
-            val canTranscribe = night.audioPath != null && job != NightJobs.RUNNING &&
+            val idle = job?.running != true
+            val canTranscribe = idle && night.audioPath != null &&
                 (night.status == NightStatus.RECORDED || night.status == NightStatus.FAILED)
             if (canTranscribe) TextButton(onClick = { onTranscribe(night) }) { Text("Transcribe", fontSize = 13.sp) }
+            if (idle && night.status == NightStatus.TRANSCRIBED) {
+                TextButton(onClick = { onPickMoments(night) }) { Text("Pick moments", fontSize = 13.sp) }
+            }
         }
         if (night.audioPath != null) {
             TextButton(

@@ -197,6 +197,7 @@ private fun ColumnScope.SpaceHome(
         playing = playing,
         jobs = jobs,
         onTranscribe = { night -> NightJobs.transcribe(context, session, night, onDone = onSaved) },
+        onPickMoments = { night -> NightJobs.pickMoments(context, session, night, onDone = onSaved) },
         onPlay = { night ->
             playError = null
             val uri = night.audioPath?.let(session::uriOf)

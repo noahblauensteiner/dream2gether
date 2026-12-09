@@ -92,6 +92,28 @@ d2g process ~/Desktop/bedtime.m4a --space ~/dream2gether-space --by noah
 - **Smaller or faster.** `ggml-small.en.bin` (~470 MB) is closer to what a phone runs.
 - **Privacy.** Keep real recordings outside this repo folder.
 
+## Record on the Mac
+
+The real thing: put the MacBook on the nightstand and talk.
+
+```sh
+d2g record --space ~/dream2gether-space --by noah
+```
+
+- **Stopping.** Press **Enter** to stop. It also stops by itself after 3 quiet minutes
+  (`--silence-minutes`) or at 30 minutes (`--max-minutes`), so it never records the whole night.
+- **Throwing it away.** Type **x** + Enter.
+- **What happens next.** The recording is processed like `d2g process`: audio is kept,
+  transcribed, and moments are picked out.
+- **Nothing gets lost.** Until processing succeeds, the recording waits in the space's hidden
+  `.d2g/recordings/` folder. If something fails, it stays there and d2g prints the exact
+  `d2g process …` command to retry. Ctrl+C leaves a playable `.wav` there too.
+- **First time.** macOS asks whether your terminal app may use the microphone: allow it. If you
+  said no, turn it on under System Settings → Privacy & Security → Microphone. If d2g hears
+  pure silence for 5 seconds, it warns you about this.
+- **Background noise.** A fan or rain doesn't count as talking: anything that never pauses
+  becomes the room's quiet level after about 20 seconds.
+
 ## Commands
 
 | Command | What it does |
@@ -100,4 +122,5 @@ d2g process ~/Desktop/bedtime.m4a --space ~/dream2gether-space --by noah
 | `d2g demo DIR` | Demo space with a fictional October |
 | `d2g process-transcript FILE --by id [--at …] [--space DIR]` | Typed chat → night note + moment notes |
 | `d2g process FILE --by id [--at …] [--space DIR]` | Recording → night with audio, transcript and moments |
+| `d2g record --by id [--space DIR]` | Record from the Mac's microphone, then process |
 | `d2g --help` | All commands and options |

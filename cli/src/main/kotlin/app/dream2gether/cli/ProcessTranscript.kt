@@ -24,6 +24,8 @@ class LlmOptions : OptionGroup("Local model (pick one)") {
     val hf by option("--hf", envvar = "D2G_LLM_HF", help = "Hugging Face repo llama-server downloads once, e.g. ggml-org/gemma-3-12b-it-GGUF")
     val binary by option("--llama-server", envvar = "D2G_LLAMA_SERVER", help = "llama-server binary").default("llama-server")
 
+    val configured: Boolean get() = url != null || model != null || hf != null
+
     /** What night notes record as the model, before it's loaded. */
     fun label(): String = when {
         model != null -> ModelSource.File(model!!).label

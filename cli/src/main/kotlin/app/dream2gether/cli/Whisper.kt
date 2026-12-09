@@ -52,6 +52,9 @@ interface AudioTools {
 
     /** 16 kHz mono 16-bit WAV, loudness-normalised (bedtime voices are quiet). */
     fun toWhisperWav(input: Path, output: Path)
+
+    /** AAC in `.m4a`, mono, ~64 kbps: plays anywhere, ~0.5 MB a minute. */
+    fun toM4a(input: Path, output: Path)
 }
 
 class Ffmpeg(private val ffmpeg: String = "ffmpeg", private val ffprobe: String = "ffprobe") : AudioTools {
@@ -67,6 +70,14 @@ class Ffmpeg(private val ffmpeg: String = "ffmpeg", private val ffprobe: String 
         runTool(
             listOf(ffmpeg, "-nostdin", "-y", "-loglevel", "error", "-i", input.toString(), "-ac", "1", "-ar", "16000",
                 "-af", "loudnorm=I=-20:TP=-2:LRA=11", "-c:a", "pcm_s16le", output.toString()),
+            INSTALL,
+        )
+    }
+
+    override fun toM4a(input: Path, output: Path) {
+        runTool(
+            listOf(ffmpeg, "-nostdin", "-y", "-loglevel", "error", "-i", input.toString(), "-ac", "1",
+                "-c:a", "aac", "-b:a", "64k", output.toString()),
             INSTALL,
         )
     }

@@ -78,11 +78,14 @@ fun d2g(
     openModel: ModelOpener = openLlamaServer,
     openStt: SttOpener = openWhisper,
     audioTools: AudioTools = Ffmpeg(),
+    microphone: Microphone = JavaSoundMic,
+    keys: () -> KeyInput = ::StdinKeys,
 ): CliktCommand = D2g().subcommands(
     InitSpace(),
     Demo(),
     ProcessTranscript(openModel),
     ProcessAudio(openModel, openStt, audioTools),
+    Record(openModel, openStt, audioTools, microphone, keys),
 )
 
 fun main(args: Array<String>) = d2g().main(args)

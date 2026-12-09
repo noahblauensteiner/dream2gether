@@ -32,6 +32,7 @@ dream2gether-space/
 ├── months/
 │   └── 2026-10.md                               month note: recap + journal
 ├── dreams.md                                    dream list (V1.5)
+├── .d2g/recordings/                             recordings waiting to be processed (hidden from Obsidian)
 └── .obsidian/snippets/dream2gether.css          optional styling for Obsidian
 ```
 

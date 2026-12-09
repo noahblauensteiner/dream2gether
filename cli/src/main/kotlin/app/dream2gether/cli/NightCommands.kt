@@ -9,6 +9,7 @@ import app.dream2gether.core.process.NightProcessor
 import app.dream2gether.core.space.SpaceLayout
 import app.dream2gether.core.space.SpaceReader
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.UsageError
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.UtcOffset
@@ -45,6 +46,10 @@ internal object NightCommands {
             throw UsageError(e.message ?: "Bad input")
         } catch (e: NightProcessor.AlreadyProcessed) {
             throw UsageError("${e.message}. Use another --at time.")
+        } catch (e: CliktError) {
+            throw e
+        } catch (e: Exception) {
+            throw CliktError(e.message ?: e.toString(), e)
         } finally {
             model.close()
         }

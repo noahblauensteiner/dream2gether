@@ -2,6 +2,25 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 13:58 UTC · B-023 record on Mac ✅
+- B-022 CI green.
+- `d2g record --by noah`: Mac mic → 48 kHz wav → m4a → same path as `process`.
+- Stops: Enter, 3 min quiet, 30 min cap. `x` + Enter = throw away.
+- Auto-stop brain in `core` (Android reuse later). Noise floor = quietest moment of last 20 s.
+  People pause, fan don't → fan = silence. Talk right from start still counts.
+- Recording never lost: waits in hidden `.d2g/recordings/` until done. Fail → stays + retry command printed.
+  Ctrl+C → playable wav kept.
+- Mic gives pure zeros 5 s → warn about mic permission.
+- Checks whisper + AI model set up BEFORE you talk, not after.
+- Errors now plain text, no stack trace.
+- 74 tests green (fake mic). Real mic only on your Mac.
+- **Try on Mac:**
+  1. `git pull`, `./gradlew :cli:installDist`
+  2. `d2g record --space ~/dream2gether-space --by noah` → allow mic for Terminal
+  3. Talk 1 min, press Enter. Or stay quiet 3 min, see it stop.
+  4. Obsidian: night with audio + moments?
+- Next: B-024 month recap page.
+
 ## 2026-12-09 13:37 UTC · B-022 voice memo → moments ✅
 - Cloud box got swapped. Half-done B-022 never pushed = gone. Me redo it. Nothing else lost.
 - `d2g process memo.m4a --by noah`: ffmpeg makes 16 kHz wav (louder for quiet voices) → whisper.cpp → moments.

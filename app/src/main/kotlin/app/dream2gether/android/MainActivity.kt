@@ -173,9 +173,14 @@ private fun ColumnScope.SpaceHome(
 ) {
     val member = summary.space.members.firstOrNull { it.id == me }
     var openMoment by rememberSaveable { mutableStateOf<String?>(null) }
+    var showCollections by rememberSaveable { mutableStateOf(false) }
     val momentId = openMoment
     if (momentId != null) {
         MomentScreen(session, MomentId(momentId), me = member?.name ?: "Me", onBack = { openMoment = null; onSaved() })
+        return
+    }
+    if (showCollections) {
+        CollectionsScreen(session, onOpenMoment = { openMoment = it.value }, onBack = { showCollections = false })
         return
     }
     Title(summary.space.name)
@@ -234,6 +239,7 @@ private fun ColumnScope.SpaceHome(
     var showModels by remember { mutableStateOf(false) }
     if (showModels) ModelsCard()
     Row(horizontalArrangement = Arrangement.Center) {
+        TextButton(onClick = { showCollections = true }) { Text("Collections") }
         TextButton(onClick = { showModels = !showModels }) { Text(if (showModels) "Hide models" else "Models") }
         TextButton(onClick = onOtherFolder) { Text("Use another folder") }
     }

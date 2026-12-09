@@ -84,6 +84,23 @@ class MomentViewTest {
     }
 
     @Test
+    fun add_to_toggles_collections_and_makes_new_ones() {
+        val toggled = mutableListOf<String>()
+        var created: String? = null
+        compose.setContent {
+            MomentView(ramen, onStar = {}, onPrivate = {}, onSave = { _, _, _ -> }, onComment = {},
+                collections = listOf("best-food-2026" to "🍝 Best food", "autumn" to "🍂 Autumn"), inCollections = setOf("best-food-2026"),
+                onToggleCollection = { toggled += it }, onNewCollection = { created = it })
+        }
+        compose.onNodeWithText("✓ 🍝 Best food").performScrollTo().performClick()
+        compose.onNodeWithText("+ 🍂 Autumn").performScrollTo().performClick()
+        compose.onNodeWithText("New collection").performScrollTo().performTextInput("Zoo days")
+        compose.onNodeWithText("Create").performScrollTo().performClick()
+        assertEquals(listOf("best-food-2026", "autumn"), toggled)
+        assertEquals("Zoo days", created)
+    }
+
+    @Test
     fun save_is_enabled_once_something_changed() {
         var saved: Triple<String, String, String>? = null
         compose.setContent { MomentView(ramen, onStar = {}, onPrivate = {}, onSave = { t, e, s -> saved = Triple(t, e, s) }, onComment = {}) }

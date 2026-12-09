@@ -53,12 +53,12 @@ value class MomentId(val value: String) {
 private const val MAX_SLUG_WORDS = 3
 
 /** `"Ramen from scratch!"` → `ramen-from-scratch`. Keeps file names short and ASCII. */
-fun slugify(title: String): String {
+fun slugify(title: String, maxWords: Int = MAX_SLUG_WORDS): String {
     val words = title.lowercase()
         .replace(Regex("[^a-z0-9]+"), " ")
         .trim()
         .split(" ")
         .filter { it.isNotEmpty() }
-        .take(MAX_SLUG_WORDS)
+        .take(maxWords)
     return words.joinToString("-").ifEmpty { "moment" }
 }

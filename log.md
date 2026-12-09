@@ -2,6 +2,16 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:39 UTC · B-305 collections ✅
+
+- Moment screen: **📚 Add to…** → tap album to put in (✓) / take out. Type name → new album, moment in it.
+- Home → **Collections**: all albums/projects/artworks. Open one: ↑ ↓ reorder, ✕ out, tap → moment.
+- Order = order of `![[m-…]]` lines in the note. Same in Obsidian.
+- Boards (`.canvas`) listed: **Open in Obsidian** (vault = folder name). No Obsidian on phone → says so.
+- New file names from the title (`best-food-of-2026.md`), never overwrite (`-2`).
+- Tests: core/cli 139 green (+2). App collection tests on CI.
+- Next: B-306 conflict copies from sync.
+
 ## 2026-12-09 18:36 UTC · B-304 photos on moments ✅
 
 - Moment screen: **📷 Add photos** → system photo picker. No photo permission. Up to 10 at once.

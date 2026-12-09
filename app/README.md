@@ -37,7 +37,13 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   recording where you talked about it (from a second before to a second after). **📷 Add photos**
   opens the system photo picker (no photo permission needed); each photo is re-encoded as a
   JPEG of at most 2048 px, without its EXIF data (so no GPS), and copied into `photos/` next to
-  the moment, where Obsidian shows it too.
+  the moment, where Obsidian shows it too. Under **📚 Add to…**, tap a collection to put the
+  moment in (✓) or take it out, or type a name to make a new album.
+- **Collections.** The **Collections** button lists albums, projects and artworks. Open one to
+  move moments ↑ ↓ or take them out (✕); the order is the order of the `![[…]]` lines in the
+  note, so it's the same in Obsidian. Boards (`.canvas`) are listed too: **Open in Obsidian**
+  opens them in the Obsidian app, if it's on the phone (the vault name is the space folder's
+  name).
 - **Last night.** In the morning a card at the top shows last night's moments (all recordings
   of that evening together), or that it's still processing. When the overnight run finds
   moments, a silent notification says so; the lock screen only shows that they're ready.

@@ -94,6 +94,9 @@ class SpaceSession(val context: Context) {
         return TreeSpaceStore(SafDocNode(context.contentResolver, root))
     }
 
+    /** The space folder's name, which is also its Obsidian vault name. */
+    fun folderName(): String? = prefs.folder?.let { DocumentFile.fromTreeUri(context, it) }?.name
+
     /** The content URI of a file in the space, e.g. a night's audio, for the media player. */
     fun uriOf(path: String): Uri? {
         val root = prefs.folder?.let { DocumentFile.fromTreeUri(context, it) } ?: return null

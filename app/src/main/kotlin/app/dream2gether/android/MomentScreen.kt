@@ -44,10 +44,12 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.dream2gether.core.model.Collection
 import app.dream2gether.core.model.DateConfidence
 import app.dream2gether.core.model.Moment
 import app.dream2gether.core.model.MomentId
 import app.dream2gether.core.notes.shortDay
+import app.dream2gether.core.space.Collections
 import app.dream2gether.core.space.HearIt
 import app.dream2gether.core.space.Highlight
 import app.dream2gether.core.space.MomentEdits
@@ -104,6 +106,21 @@ fun ColumnScope.MomentScreen(session: SpaceSession, id: MomentId, me: String, on
         }
     }
 
+    // 📚 Add to…: which collections this moment is in.
+    var collections by remember { mutableStateOf<List<Collection>>(emptyList()) }
+    fun collect(block: (Collections) -> Unit) {
+        scope.launch {
+            problem = null
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    val store = session.store() ?: error("Choose the space folder again")
+                    Collections(store).also(block).list()
+                }
+            }.onSuccess { collections = it }.onFailure { e -> problem = e.message ?: e.toString() }
+        }
+    }
+    LaunchedEffect(id) { collect {} }
+
     var hear by remember { mutableStateOf<Pair<Uri, HearIt.Window>?>(null) }
     LaunchedEffect(moment?.audioFromMs, moment?.audioToMs) {
         val m = moment ?: return@LaunchedEffect
@@ -130,6 +147,13 @@ fun ColumnScope.MomentScreen(session: SpaceSession, id: MomentId, me: String, on
         onPrivate = { private -> change { it.setPrivate(id, private) } },
         onSave = { title, emoji, story -> change { it.edit(id, title, emoji, story) } },
         onComment = { text -> change { it.comment(id, me, text, java.time.LocalDate.now().toKotlinLocalDate()) } },
+        collections = collections.map { it.fileName to it.title },
+        inCollections = collections.filter { id in it.moments }.map { it.fileName }.toSet(),
+        onToggleCollection = { name ->
+            val inIt = collections.firstOrNull { it.fileName == name }?.moments?.contains(id) == true
+            collect { if (inIt) it.remove(name, id) else it.add(name, id) }
+        },
+        onNewCollection = { title -> collect { c -> c.add(c.create(title).fileName, id) } },
         thumbs = thumbs,
         onAddPhotos = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         onRemovePhoto = { name -> change { it.removePhoto(id, name) } },
@@ -159,6 +183,10 @@ fun MomentView(
     hearIt: String? = null,
     hearing: Boolean = false,
     onHear: () -> Unit = {},
+    collections: List<Pair<String, String>> = emptyList(),
+    inCollections: Set<String> = emptySet(),
+    onToggleCollection: (String) -> Unit = {},
+    onNewCollection: (String) -> Unit = {},
     thumbs: Map<String, ImageBitmap> = emptyMap(),
     onAddPhotos: () -> Unit = {},
     onRemovePhoto: (String) -> Unit = {},
@@ -216,6 +244,17 @@ fun MomentView(
             }
         }
         TextButton(onClick = onAddPhotos) { Text("📷 Add photos") }
+        Spacer(Modifier.height(12.dp))
+        Text("📚 Add to…", color = Soft, fontSize = 15.sp)
+        collections.forEach { (name, title) ->
+            val inIt = name in inCollections
+            TextButton(onClick = { onToggleCollection(name) }) { Text(if (inIt) "✓ $title" else "+ $title") }
+        }
+        var newTitle by remember(moment.id, collections.size) { mutableStateOf("") }
+        Row {
+            OutlinedTextField(newTitle, { newTitle = it }, label = { Text("New collection") }, singleLine = true, modifier = Modifier.weight(1f))
+            TextButton(enabled = newTitle.isNotBlank(), onClick = { onNewCollection(newTitle) }) { Text("Create") }
+        }
         Spacer(Modifier.height(16.dp))
         Text("💬 Comments", color = Soft, fontSize = 15.sp)
         moment.comments.forEach { c ->

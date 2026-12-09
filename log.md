@@ -2,6 +2,17 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 16:42 UTC · B-201a whisper.cpp inside the app ✅
+- B-105 CI green.
+- B-201 too big → cut in 4: B-201a native build, B-201b model import, B-202 m4a → 16 kHz, B-201c transcribe button.
+- whisper.cpp v1.8.5 now compiled into app on GitHub (64-bit ARM phones). Same engine as Mac.
+  Source read from PyPI package because GitHub blocked on cloud box.
+- Small C bridge (JNI): load model, transcribe, get lines with times. Text comes back as raw UTF-8 (JNI string trap avoided).
+- CI checks: library inside APK + all 7 bridge functions there.
+- WAV reader in `core` + 4 tests. 109 tests green.
+- Not usable yet on phone: needs model import (B-201b) + audio decode (B-202).
+- Next: B-201b model import.
+
 ## 2026-12-09 16:20 UTC · B-105 nights list + playback ✅
 - B-103/104 CI green.
 - App home: record button on top, under it all nights newest first:

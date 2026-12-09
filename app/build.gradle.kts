@@ -40,8 +40,16 @@ dependencies {
     testImplementation(kotlin("test-junit"))
 }
 
-// Privacy guard: the merged manifest (ours plus every library's) must never ask for the network,
-// and backups must stay off. Runs as part of `check`, so CI fails if a dependency sneaks it in.
+// Privacy guard: the merged manifest (ours plus every library's) may only ask for the permissions
+// below, never the network, and backups must stay off. Runs as part of `check`, so CI fails if a
+// dependency sneaks anything in.
+val allowedPermissions = setOf(
+    "android.permission.RECORD_AUDIO",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+    "android.permission.POST_NOTIFICATIONS",
+)
+
 androidComponents {
     onVariants { variant ->
         val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
@@ -49,9 +57,10 @@ androidComponents {
             inputs.file(manifest)
             doLast {
                 val text = manifest.get().asFile.readText()
-                val banned = listOf("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE")
-                    .filter { "\"$it\"" in text }
-                if (banned.isNotEmpty()) throw GradleException("Privacy: the app must not ask for $banned")
+                val asked = Regex("""<uses-permission[^>]*android:name="([^"]+)"""").findAll(text).map { it.groupValues[1] }.toSet()
+                // androidx.core's own app-private permission for its receivers is harmless.
+                val unexpected = asked.filterNot { it in allowedPermissions || it.endsWith(".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION") }
+                if (unexpected.isNotEmpty()) throw GradleException("Privacy: the app must not ask for $unexpected")
                 if ("android:allowBackup=\"false\"" !in text) throw GradleException("Privacy: android:allowBackup must be false")
             }
         }

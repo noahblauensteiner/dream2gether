@@ -74,7 +74,11 @@ fun App(session: SpaceSession) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) run { session.choose(uri) }
     }
-    LaunchedEffect(Unit) { run { session.load() } }
+    LaunchedEffect(Unit) {
+        // Recordings that couldn't be saved last time (folder gone, crash) go in first.
+        withContext(Dispatchers.IO) { PendingRecordings.saveAll(session.context) }
+        run { session.load() }
+    }
 
     MaterialTheme(colorScheme = Night) {
         Column(
@@ -96,7 +100,7 @@ fun App(session: SpaceSession) {
                 }, onOtherFolder = {
                     session.forget()
                     picker.launch(null)
-                })
+                }, onSaved = { run { session.load() } })
             }
             error?.let {
                 Spacer(Modifier.height(16.dp))
@@ -147,7 +151,13 @@ private fun CreateSpace(
 }
 
 @Composable
-private fun SpaceHome(summary: SpaceSummary, me: String?, onPickMe: (String) -> Unit, onOtherFolder: () -> Unit) {
+private fun SpaceHome(
+    summary: SpaceSummary,
+    me: String?,
+    onPickMe: (String) -> Unit,
+    onOtherFolder: () -> Unit,
+    onSaved: () -> Unit,
+) {
     Title(summary.space.name)
     Body("${summary.nights} nights · ${summary.moments} moments")
     Spacer(Modifier.height(20.dp))
@@ -164,7 +174,7 @@ private fun SpaceHome(summary: SpaceSummary, me: String?, onPickMe: (String) -> 
     } else {
         Body("Hi ${member.name} 👋")
         Spacer(Modifier.height(24.dp))
-        Button(onClick = {}, enabled = false) { Text("Record (coming soon)") }
+        RecordPanel(member.id, onSaved = onSaved)
     }
     Spacer(Modifier.height(24.dp))
     TextButton(onClick = onOtherFolder) { Text("Use another folder") }

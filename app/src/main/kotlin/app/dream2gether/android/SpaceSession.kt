@@ -16,7 +16,7 @@ import java.time.ZoneId
 data class SpaceSummary(val space: Space, val nights: Int, val moments: Int)
 
 /** Opening, creating and remembering the space folder. All calls do file I/O: keep them off the main thread. */
-class SpaceSession(private val context: Context) {
+class SpaceSession(val context: Context) {
     val prefs = SpacePrefs(context)
 
     sealed interface State {

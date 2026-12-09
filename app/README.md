@@ -86,6 +86,10 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   `error:`) says why; tap Transcribe / Pick moments to retry. To try the overnight job without
   waiting: plug the phone into the Mac and run
   `adb shell cmd jobscheduler run -f app.dream2gether 204`.
+- **🔒 App lock.** Optional (Home → **🔒 Lock**). The app then asks for your fingerprint, face
+  or the phone's PIN when it opens and after 30 seconds away, and hides its picture in the
+  recent-apps view (Android 13+). Needs a screen lock on the phone. Switching it on asks once,
+  so you know it works. Recording from the notification still works while it's locked.
 - **⏰ Bedtime nudge.** Off until you switch it on (Home → **⏰ Nudge**). Pick a time in
   15-minute steps; around then a notification asks tonight's question. Skipped on evenings
   this phone already recorded. It may come up to 15 minutes late (no exact-alarm permission),
@@ -93,7 +97,8 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
 
 **Privacy, enforced at build time**
 
-- The app asks only for the microphone, the foreground service and notifications.
+- The app asks only for the microphone, the foreground service, notifications and, for the
+  optional app lock, the system fingerprint / PIN prompt (`USE_BIOMETRIC`: no data access).
 - The manifest removes `INTERNET` and `ACCESS_NETWORK_STATE`, even if a library asks for them.
 - Backups are off, and the data-extraction rules exclude everything: no Google cloud backup and
   no device-to-device copy.

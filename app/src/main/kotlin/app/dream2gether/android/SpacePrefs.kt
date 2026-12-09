@@ -44,7 +44,13 @@ class SpacePrefs(context: Context) {
         get() = prefs.getString(LAST_EVENING, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         set(value) = prefs.edit { putString(LAST_EVENING, value?.toString()) }
 
+    /** Optional app lock (B-503). */
+    var lockOn: Boolean
+        get() = prefs.getBoolean(LOCK_ON, false)
+        set(value) = prefs.edit { putBoolean(LOCK_ON, value) }
+
     private companion object {
+        const val LOCK_ON = "lock_on"
         const val BEDTIME_ON = "bedtime_on"
         const val BEDTIME_AT = "bedtime_at"
         const val LAST_EVENING = "last_recorded_evening"

@@ -90,6 +90,9 @@ val allowedPermissions = setOf(
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_MICROPHONE",
     "android.permission.POST_NOTIFICATIONS",
+    // The optional app lock (B-503): lets the app show the system fingerprint / PIN prompt.
+    // A normal permission with no data access; the prompt itself runs in the system.
+    "android.permission.USE_BIOMETRIC",
 )
 
 androidComponents {

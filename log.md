@@ -2,6 +2,17 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 19:25 UTC · B-503 Optional app lock ✅
+
+- Home → **🔒 Lock**: switch on → system fingerprint / face / PIN prompt once → locked from now.
+- Locks on cold start and after 30 s away. Rotation doesn't re-ask. Reboot does.
+- Hides app picture in recent apps (Android 13+). Screenshots still allowed (share cards).
+- Needs a screen lock on the phone, else says so.
+- New permission `USE_BIOMETRIC` added to the privacy allow-list on purpose: normal permission, no data, system does the prompt, app only hears yes/no. No new library.
+- Found: architecture promises "warn when export goes to a cloud folder", not built → new **B-505**.
+- Tests: core/cli 203 green (+2). App lock view tests on CI.
+- Next: B-504 polish.
+
 ## 2026-12-09 19:22 UTC · B-502 Bedtime nudge ✅
 
 - Home → **⏰ Nudge**: switch on, time in 15-min steps (default 22:30). Off by default.

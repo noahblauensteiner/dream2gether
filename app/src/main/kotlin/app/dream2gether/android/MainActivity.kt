@@ -1,6 +1,8 @@
 package app.dream2gether.android
 
+import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -43,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.datetime.toKotlinLocalDateTime
+import app.dream2gether.core.lock.AppLock
 import app.dream2gether.core.questions.EveningQuestion
 import app.dream2gether.core.extract.DateRef
 import app.dream2gether.core.backup.BackupReminder
@@ -52,10 +55,49 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+    /** The optional app lock (B-503): locked on a cold start and after [AppLock.GRACE_MS] away. */
+    private val locked = mutableStateOf(false)
+    private var awaySince: Long? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val session = SpaceSession(applicationContext)
-        setContent { App(session) }
+        // A rotation recreates the activity: carry the lock state over instead of asking again.
+        awaySince = savedInstanceState?.getLong(AWAY_SINCE, -1L)?.takeIf { it >= 0 }
+        locked.value = session.prefs.lockOn && (savedInstanceState?.getBoolean(LOCKED, true) ?: true)
+        hideFromRecents(session.prefs.lockOn)
+        setContent {
+            if (locked.value) LockGate(onUnlocked = { locked.value = false })
+            else App(session, onLockChanged = ::hideFromRecents)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val away = awaySince
+        if (away != null && SpacePrefs(this).lockOn && AppLock.locksAgain(away, SystemClock.elapsedRealtime())) locked.value = true
+        awaySince = null
+    }
+
+    override fun onStop() {
+        super.onStop()
+        awaySince = SystemClock.elapsedRealtime()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(LOCKED, locked.value)
+        awaySince?.let { outState.putLong(AWAY_SINCE, it) }
+    }
+
+    /** With the lock on, the recent-apps view shows no picture of the app (Android 13+). */
+    private fun hideFromRecents(lockOn: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(!lockOn)
+    }
+
+    private companion object {
+        const val LOCKED = "locked"
+        const val AWAY_SINCE = "away_since"
     }
 }
 
@@ -70,7 +112,7 @@ private val Night = darkColorScheme(
 )
 
 @Composable
-fun App(session: SpaceSession) {
+fun App(session: SpaceSession, onLockChanged: (Boolean) -> Unit = {}) {
     var state by remember { mutableStateOf<SpaceSession.State?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -123,7 +165,7 @@ fun App(session: SpaceSession) {
                 }, onOtherFolder = {
                     session.forget()
                     picker.launch(null)
-                }, onSaved = { run { session.load() } }, session = session)
+                }, onSaved = { run { session.load() } }, session = session, onLockChanged = onLockChanged)
             }
             error?.let {
                 Spacer(Modifier.height(16.dp))
@@ -181,6 +223,7 @@ private fun ColumnScope.SpaceHome(
     onOtherFolder: () -> Unit,
     onSaved: () -> Unit,
     session: SpaceSession,
+    onLockChanged: (Boolean) -> Unit,
 ) {
     val member = summary.space.members.firstOrNull { it.id == me }
     var openMoment by rememberSaveable { mutableStateOf<String?>(null) }
@@ -289,8 +332,10 @@ private fun ColumnScope.SpaceHome(
     playError?.let { Text(it, color = Color(0xFFE76F51)) }
     var showModels by remember { mutableStateOf(false) }
     var showNudge by remember { mutableStateOf(false) }
+    var showLock by remember { mutableStateOf(false) }
     if (showModels) ModelsCard()
     if (showNudge) BedtimeCard(session)
+    if (showLock) LockCard(session, onChanged = onLockChanged)
     Row(horizontalArrangement = Arrangement.Center) {
         TextButton(onClick = { showWrapped = true }) { Text("🎁 Wrapped") }
         TextButton(onClick = { showCollections = true }) { Text("📚 Collections") }
@@ -302,6 +347,7 @@ private fun ColumnScope.SpaceHome(
     }
     Row(horizontalArrangement = Arrangement.Center) {
         TextButton(onClick = { showSpecials = true }) { Text("🎉 Special days") }
+        TextButton(onClick = { showLock = !showLock }) { Text("🔒 Lock") }
         TextButton(onClick = onOtherFolder) { Text("Use another folder") }
     }
 }

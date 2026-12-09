@@ -251,7 +251,7 @@ FileSeen  path, modified_at, hash        (to notice synced changes)
 | The app sees only the photos you pick | Android Photo Picker, no gallery permission. |
 | Private moments stay inside the space | Excluded from recaps and exports. |
 | Exports go only where you put them | The system file picker chooses the destination. The app warns when that destination is a cloud folder. |
-| Nobody else opens the journal | Optional biometric app lock. |
+| Nobody else opens the journal | Optional app lock: the system fingerprint / face / PIN prompt, on open and after 30 s away; hidden from the recent-apps view. The app only learns yes or no. |
 
 ## Backup & restore
 

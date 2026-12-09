@@ -1,7 +1,19 @@
 # Eval set
 
-Pretend bedtime chats with what a good model should get out of them. Used by `d2g eval` (B-010)
-to compare models on your Mac (B-012). All synthetic: never put real chats or recordings here.
+Pretend bedtime chats with what a good model should get out of them. All synthetic: never put
+real chats or recordings here.
+
+`d2g eval --hf <model> --save` scores a model on them and appends the result to `RESULTS.md`
+(see `cli/README.md`).
+
+**Scoring, out of 100 per case:**
+
+| Part | Points | For |
+|---|---|---|
+| Moments | 50 | finding the expected moments |
+| Details | 25 | getting their details right |
+| Dreams | 15 | finding the dreams |
+| Clean | 10 | adding no junk |
 
 Each case is two files in `cases/`:
 

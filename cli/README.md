@@ -148,6 +148,22 @@ d2g reprocess s-2026-12-08-2241-noah --space ~/dream2gether-space --retranscribe
   don't break.
 - **Id or path.** The night can be its id or the path of its note.
 
+## Compare models (eval)
+
+Which model picks the best moments on your Mac? Score it on the pretend chats in `eval/cases`:
+
+```sh
+cd dream2gether                      # the repo folder
+d2g eval --hf ggml-org/gemma-3-12b-it-GGUF --save
+d2g eval --hf ggml-org/gemma-3-4b-it-GGUF --save       # phone-sized
+d2g eval --hf ggml-org/gemma-3-12b-it-GGUF -v          # show what it found
+```
+
+- **Per case** you see the moments found, the details right (date, who, categories…), the
+  dreams, whether it added junk, the time taken, and a 0–100 score.
+- **`--save`** appends a table to `eval/RESULTS.md`. Those results are about pretend chats
+  only, so they're fine to commit.
+
 ## Commands
 
 | Command | What it does |
@@ -159,4 +175,5 @@ d2g reprocess s-2026-12-08-2241-noah --space ~/dream2gether-space --retranscribe
 | `d2g record --by id [--space DIR]` | Record from the Mac's microphone, then process |
 | `d2g recap [YYYY-MM] [--no-ai] [--rewrite] [--space DIR]` | Write or refresh the month page |
 | `d2g reprocess NIGHT [--retranscribe] [--space DIR]` | Pick a night's moments again, keeping edits |
+| `d2g eval [--save] [-v]` | Score a model on the pretend chats in `eval/cases` |
 | `d2g --help` | All commands and options |

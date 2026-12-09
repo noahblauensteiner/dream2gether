@@ -88,6 +88,7 @@ fun d2g(
     Record(openModel, openStt, audioTools, microphone, keys),
     Recap(openModel),
     Reprocess(openModel, openStt, audioTools),
+    Eval(openModel),
 )
 
 fun main(args: Array<String>) = d2g().main(args)

@@ -153,3 +153,33 @@ class ReprocessCommandTest {
         assertContains(bad.output, "isn't a night id")
     }
 }
+
+class EvalCommandTest {
+    private val nothing: ModelOpener = { _, _ ->
+        object : app.dream2gether.core.llm.LanguageModel {
+            override val name = "shy-model"
+            override fun complete(request: app.dream2gether.core.llm.LlmRequest) = """{"moments":[],"dreams":[]}"""
+        }
+    }
+
+    @Test
+    fun `scores a model on the eval set and saves the result`() {
+        val results = Files.createTempDirectory("d2g").resolve("RESULTS.md")
+        val r = d2g(nothing).test(listOf("eval", "--cases", "../eval/cases", "--save", "--results", results.toString()))
+        assertEquals(0, r.statusCode, r.output)
+        assertContains(r.output, "05-quiet-night")
+        assertContains(r.output, "0/1 moments")
+        assertContains(r.output, "· missed: grandma")
+        assertContains(r.output, "Score ")
+        val text = results.readText()
+        assertContains(text, "# Eval results")
+        assertContains(text, "· shy-model · extract@1 ·")
+        assertContains(text, "| 05-quiet-night | 0/0 | 0/0 | 0/0 | ✓ |")
+    }
+
+    @Test
+    fun `needs a model and a cases folder`() {
+        assertContains(d2g().test(listOf("eval", "--cases", "../eval/cases"), envvars = emptyMap()).output, "Pick a model")
+        assertContains(d2g(nothing).test(listOf("eval", "--cases", "/nope")).output, "No eval cases")
+    }
+}

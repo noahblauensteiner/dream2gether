@@ -2,6 +2,20 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 14:56 UTC · B-010 d2g eval ✅
+- B-009 CI green.
+- `d2g eval --hf <model>`: runs AI on 5 pretend chats, scores 0–100.
+  50 = found moments, 25 = details right (date, who, categories, first time, people), 15 = dreams, 10 = no junk.
+- `-v` shows what AI found. `--save` adds table to `eval/RESULTS.md`.
+- Found bug in my own scoring (finding nothing still got detail points). Fixed.
+- 95 tests green.
+- **Try on Mac (= B-012 for you):**
+  1. `git pull`, `./gradlew :cli:installDist`, `cd` into repo
+  2. `d2g eval --hf ggml-org/gemma-3-12b-it-GGUF --save`
+  3. `d2g eval --hf ggml-org/gemma-3-4b-it-GGUF --save` (phone size)
+  4. Push `eval/RESULTS.md` or paste me the scores → me pick defaults
+- Next: B-101 Android app skeleton (APK built on GitHub).
+
 ## 2026-12-09 14:41 UTC · B-009 eval chats ✅
 - B-025 CI green.
 - 5 pretend chats in `eval/cases/` + what good AI should find:

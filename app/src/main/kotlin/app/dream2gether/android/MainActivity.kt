@@ -2,33 +2,48 @@ package app.dream2gether.android
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.dream2gether.core.model.Category
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-/** Placeholder home screen. Recording arrives in B-103, the space folder in B-102. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Home() }
+        val session = SpaceSession(applicationContext)
+        setContent { App(session) }
     }
 }
 
@@ -39,37 +54,130 @@ private val Night = darkColorScheme(
     primary = Color(0xFFE9C46A),
     onPrimary = Color(0xFF1B1B1F),
     onBackground = Color(0xFFD9D6E8),
+    onSurface = Color(0xFFD9D6E8),
 )
 
 @Composable
-fun Home() {
+fun App(session: SpaceSession) {
+    var state by remember { mutableStateOf<SpaceSession.State?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun run(block: () -> SpaceSession.State) {
+        scope.launch {
+            error = null
+            state = runCatching { withContext(Dispatchers.IO) { block() } }
+                .getOrElse { e -> error = e.message ?: e.toString(); state }
+        }
+    }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) run { session.choose(uri) }
+    }
+    LaunchedEffect(Unit) { run { session.load() } }
+
     MaterialTheme(colorScheme = Night) {
         Column(
             modifier = Modifier.fillMaxSize().background(Night.background).padding(32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("🌙", fontSize = 64.sp)
-            Spacer(Modifier.height(16.dp))
-            Text("dream2gether", style = MaterialTheme.typography.headlineMedium, color = Night.onBackground)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "What was your favourite moment today?",
-                style = MaterialTheme.typography.bodyLarge,
-                color = Night.onBackground.copy(alpha = 0.7f),
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(32.dp))
-            Button(onClick = {}, enabled = false) { Text("Record (coming soon)") }
-            Spacer(Modifier.height(24.dp))
-            Text(
-                Category.entries.joinToString(" ") { it.emoji },
-                color = Night.onBackground.copy(alpha = 0.5f),
-            )
+            Text("🌙", fontSize = 56.sp)
+            Spacer(Modifier.height(12.dp))
+            when (val s = state) {
+                null -> Text("…", color = Night.onBackground)
+                SpaceSession.State.NoFolder -> ChooseFolder { picker.launch(null) }
+                is SpaceSession.State.NeedsSpace -> CreateSpace(s, onCreate = { name, me, partner ->
+                    run { session.create(s.folder, name, me, partner) }
+                }, onOtherFolder = { picker.launch(null) })
+                is SpaceSession.State.Open -> SpaceHome(s.summary, session.prefs.me, onPickMe = { id ->
+                    session.prefs.me = id
+                    run { session.load() }
+                }, onOtherFolder = {
+                    session.forget()
+                    picker.launch(null)
+                })
+            }
+            error?.let {
+                Spacer(Modifier.height(16.dp))
+                Text(it, color = Color(0xFFE76F51), textAlign = TextAlign.Center)
+            }
         }
     }
 }
 
-@Preview
 @Composable
-private fun HomePreview() = Home()
+private fun ChooseFolder(onChoose: () -> Unit) {
+    Title("Welcome to dream2gether")
+    Body(
+        "Pick the folder for your shared space, for example Documents/dream2gether-space. " +
+            "Everything stays in that folder on this phone.",
+    )
+    Spacer(Modifier.height(24.dp))
+    Button(onClick = onChoose) { Text("Choose folder") }
+}
+
+@Composable
+private fun CreateSpace(
+    s: SpaceSession.State.NeedsSpace,
+    onCreate: (name: String, me: String, partner: String?) -> Unit,
+    onOtherFolder: () -> Unit,
+) {
+    var me by remember { mutableStateOf("") }
+    var partner by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }
+    Title("New space in “${s.folderName}”")
+    if (s.notEmpty) Body("This folder already has files but no space.md. The space is added next to them.")
+    Spacer(Modifier.height(16.dp))
+    OutlinedTextField(me, { me = it }, label = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(partner, { partner = it }, label = { Text("Partner's name (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(
+        name, { name = it },
+        label = { Text("Space name") },
+        placeholder = { Text(listOf(me, partner).filter { it.isNotBlank() }.joinToString(" & ").ifEmpty { "Noah & Kim" }) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Spacer(Modifier.height(16.dp))
+    Button(enabled = me.isNotBlank(), onClick = {
+        val spaceName = name.ifBlank { listOf(me, partner).filter { it.isNotBlank() }.joinToString(" & ") }
+        onCreate(spaceName, me, partner.ifBlank { null })
+    }) { Text("Create space") }
+    TextButton(onClick = onOtherFolder) { Text("Choose another folder") }
+}
+
+@Composable
+private fun SpaceHome(summary: SpaceSummary, me: String?, onPickMe: (String) -> Unit, onOtherFolder: () -> Unit) {
+    Title(summary.space.name)
+    Body("${summary.nights} nights · ${summary.moments} moments")
+    Spacer(Modifier.height(20.dp))
+    val member = summary.space.members.firstOrNull { it.id == me }
+    if (member == null) {
+        Body("Who's holding this phone?")
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.Center) {
+            summary.space.members.forEach { m ->
+                OutlinedButton(onClick = { onPickMe(m.id) }) { Text(m.name) }
+                Spacer(Modifier.width(8.dp))
+            }
+        }
+    } else {
+        Body("Hi ${member.name} 👋")
+        Spacer(Modifier.height(24.dp))
+        Button(onClick = {}, enabled = false) { Text("Record (coming soon)") }
+    }
+    Spacer(Modifier.height(24.dp))
+    TextButton(onClick = onOtherFolder) { Text("Use another folder") }
+}
+
+@Composable
+private fun Title(text: String) =
+    Text(text, style = MaterialTheme.typography.headlineSmall, color = Night.onBackground, textAlign = TextAlign.Center)
+
+@Composable
+private fun Body(text: String) = Text(
+    text,
+    style = MaterialTheme.typography.bodyLarge,
+    color = Night.onBackground.copy(alpha = 0.75f),
+    textAlign = TextAlign.Center,
+)

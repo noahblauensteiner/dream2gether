@@ -24,7 +24,11 @@ data class Member(val id: String, val name: String) {
         require(MEMBER_ID.matches(id)) { "Member id must be lowercase letters, digits or dashes: $id" }
     }
 
-    private companion object {
-        val MEMBER_ID = Regex("[a-z0-9]+(-[a-z0-9]+)*")
+    companion object {
+        private val MEMBER_ID = Regex("[a-z0-9]+(-[a-z0-9]+)*")
+
+        /** A member id from a display name: `"Noah B."` → `noah-b`. */
+        fun idFrom(name: String): String =
+            name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifEmpty { "me" }
     }
 }

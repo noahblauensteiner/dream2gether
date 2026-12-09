@@ -2,6 +2,17 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 17:37 UTC · B-201c transcribe on phone ✅
+- B-202 CI green.
+- Recorded night in list → "Transcribe" button → phone unpacks m4a → whisper → transcript in night note.
+- Row shows "Transcribing… keep app open", then "Transcribed · 42 lines · moments next". Error → shown in row, button back.
+- Writing transcript = `core` (NightTranscriber), same code Mac could use. Night with moments keeps them.
+- Name hint for whisper now one shared function (Mac + phone).
+- 120 tests here + 6 app tests on GitHub, all green.
+- Not tested on real phone yet: whisper speed, memory. → your B-206 test.
+- **Try on phone:** add model (Models) → record 1 min → Transcribe → wait → copy folder to Mac → night note has transcript?
+- Next: B-203 AI on phone picks moments (big, me split first).
+
 ## 2026-12-09 17:20 UTC · B-202 m4a → 16 kHz for whisper ✅
 - B-201b CI green.
 - Phone records 44.1 kHz. Whisper wants 16 kHz mono. New converter in `core`:

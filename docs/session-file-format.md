@@ -188,7 +188,12 @@ because the table was still covered in flour.
 - `generated_hash` is a hash of the moment as the app wrote it.
 - When a night is re-processed (better model, new language), the app replaces only moment notes
   whose content still matches that hash, meaning nobody touched them.
-- Edited moments stay as they are. The app offers the new version as a suggestion instead.
+- **Edited** moments stay exactly as they are, and a new moment about the same thing (same title,
+  or an overlapping stretch of the recording) is dropped in their favour.
+- A **refreshed** moment keeps its old id, so albums and boards still link to it. It also keeps
+  its ⭐, 🙈, photos and comments. Those don't count as edits.
+- An untouched moment the model no longer finds is removed, unless it's starred, private, has
+  photos or comments, or sits in a collection: then it stays.
 
 ## Collections: albums, projects, artworks
 

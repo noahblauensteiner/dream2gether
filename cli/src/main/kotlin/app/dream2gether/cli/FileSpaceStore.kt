@@ -4,6 +4,7 @@ import app.dream2gether.core.space.SpaceStore
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteIfExists
 import kotlin.io.path.exists
 import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.isRegularFile
@@ -37,6 +38,10 @@ class FileSpaceStore(val root: Path) : SpaceStore {
 
     override fun ensureDir(path: String) {
         resolve(path).createDirectories()
+    }
+
+    override fun delete(path: String) {
+        resolve(path).deleteIfExists()
     }
 
     override fun listFiles(dir: String): List<String> {

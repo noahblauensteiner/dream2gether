@@ -120,3 +120,36 @@ class RecapCommandTest {
         assertContains(bad.output, "YYYY-MM")
     }
 }
+
+class ReprocessCommandTest {
+    private fun model(answer: String): ModelOpener = { _, _ ->
+        object : app.dream2gether.core.llm.LanguageModel {
+            override val name = "fake"
+            override fun complete(request: app.dream2gether.core.llm.LlmRequest) = answer
+        }
+    }
+
+    private fun one(title: String) = """{"moments":[{"title":"$title","emoji":"🍜","day_ref":"today","day_ref_end":"",
+        "approx":false,"who":"both","categories":["food"],"places":[],"people":[],"first_time":false,
+        "story":"$title.","quote":"","photo_hint":"","segments":[1]}],"dreams":[]}"""
+
+    @Test
+    fun `re-processes a typed night by id or path`() {
+        val dir = Files.createTempDirectory("d2g").resolve("space")
+        d2g().test(listOf("init-space", dir.toString(), "--name", "N", "--member", "noah:Noah"))
+        val chat = Files.createTempFile("chat", ".txt")
+        Files.writeString(chat, "Noah: Favourite?\nNoah: Ramen!\n")
+        d2g(model(one("Ramen"))).test(listOf("process-transcript", chat.toString(), "--space", dir.toString(), "--by", "noah", "--at", "2026-10-24 22:41"))
+
+        val r = d2g(model(one("Pancakes"))).test(listOf("reprocess", "sessions/2026-10/s-2026-10-24-2241-noah.md", "--space", dir.toString()))
+        assertEquals(0, r.statusCode, r.output)
+        assertContains(r.output, "✨ new: 🍜 Pancakes")
+        assertContains(r.output, "🗑️ removed: m-2026-10-24-ramen-")
+
+        val typed = d2g(model(one("X"))).test(listOf("reprocess", "s-2026-10-24-2241-noah", "--space", dir.toString(), "--retranscribe"))
+        assertNotEquals(0, typed.statusCode)
+        assertContains(typed.output, "no audio")
+        val bad = d2g(model(one("X"))).test(listOf("reprocess", "yesterday", "--space", dir.toString()))
+        assertContains(bad.output, "isn't a night id")
+    }
+}

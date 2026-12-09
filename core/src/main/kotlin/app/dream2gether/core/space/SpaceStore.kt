@@ -10,6 +10,7 @@ interface SpaceStore {
     fun writeText(path: String, text: String)
     fun writeBytes(path: String, bytes: ByteArray)
     fun ensureDir(path: String)
+    fun delete(path: String)
 
     /** Files (not folders) under [dir], recursively, as space-relative paths. */
     fun listFiles(dir: String): List<String>
@@ -25,5 +26,6 @@ class InMemorySpaceStore : SpaceStore {
     override fun writeText(path: String, text: String) = writeBytes(path, text.encodeToByteArray())
     override fun writeBytes(path: String, bytes: ByteArray) { files[path] = bytes }
     override fun ensureDir(path: String) { dirs += path }
+    override fun delete(path: String) { files.remove(path) }
     override fun listFiles(dir: String) = files.keys.filter { dir.isEmpty() || it.startsWith("$dir/") }.sorted()
 }

@@ -24,7 +24,7 @@ are folded in here.
 | B-022 | **Voice memo → moments.** `d2g process memo.m4a`: ffmpeg → whisper.cpp → transcript, then B-021. Audio copied into the vault, so the night note plays it and each moment shows its ▶️ time range. | Drop in a phone or Mac voice memo | ✅ |
 | B-023 | **Record on the Mac.** `d2g record`: records from the Mac mic, stops on Enter, after ~3 min of silence, or at 30 min, then processes. The auto-stop logic lives in `core`, so Android reuses it. | Talk at night next to the MacBook | ✅ |
 | B-024 | **Month recap page.** `d2g recap 2026-10` writes `months/2026-10.md`: stats computed in code, a title and journal from the LLM, highlights, and the month's moments embedded. Your journal edits are kept on re-run. | Open "October Wrapped" in Obsidian | ✅ |
-| B-025 | **Re-process a night.** `d2g reprocess <night>` runs extraction again (new model or prompt). It replaces only moments whose `generated_hash` still matches, so moments you edited stay. | Edit one moment, re-process, see it kept | ⬜ |
+| B-025 | **Re-process a night.** `d2g reprocess <night>` runs extraction again (new model or prompt). It replaces only moments whose `generated_hash` still matches, so moments you edited stay. | Edit one moment, re-process, see it kept | ✅ |
 
 ## V1: M0 Foundation & laptop test
 

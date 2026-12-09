@@ -134,6 +134,20 @@ This writes `months/2026-10.md`, a page that's live in Obsidian:
 - **Try it on the demo first:** `d2g recap 2026-10 --space ~/dream2gether-demo --no-ai`.
   The demo already has an October page.
 
+## Re-process a night
+
+Tried a better model, or a new prompt landed? Pick a night's moments again:
+
+```sh
+d2g reprocess s-2026-12-08-2241-noah --space ~/dream2gether-space
+d2g reprocess s-2026-12-08-2241-noah --space ~/dream2gether-space --retranscribe   # new whisper model too
+```
+
+- **Edited moments stay.** Starred, commented or collected moments are kept too.
+- **Same id.** Untouched moments are refreshed in place and keep their id, so album links
+  don't break.
+- **Id or path.** The night can be its id or the path of its note.
+
 ## Commands
 
 | Command | What it does |
@@ -144,4 +158,5 @@ This writes `months/2026-10.md`, a page that's live in Obsidian:
 | `d2g process FILE --by id [--at …] [--space DIR]` | Recording → night with audio, transcript and moments |
 | `d2g record --by id [--space DIR]` | Record from the Mac's microphone, then process |
 | `d2g recap [YYYY-MM] [--no-ai] [--rewrite] [--space DIR]` | Write or refresh the month page |
+| `d2g reprocess NIGHT [--retranscribe] [--space DIR]` | Pick a night's moments again, keeping edits |
 | `d2g --help` | All commands and options |

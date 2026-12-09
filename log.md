@@ -2,6 +2,19 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 14:28 UTC · B-025 re-process a night ✅
+- B-024 CI green.
+- `d2g reprocess <night>`: AI picks moments again (new model / new prompt). `--retranscribe` = whisper again too.
+- Your edits safe: edited moment stays, new copy of same thing dropped.
+- Untouched moment refreshed but keeps same id → album links ok. Keeps ⭐, 🙈, photos, comments.
+- AI no longer finds a moment → removed. But not if starred, private, photo, comment, or in album.
+- 87 tests green.
+- **Try on Mac:**
+  1. `git pull`, `./gradlew :cli:installDist`
+  2. Process a night, edit one moment in Obsidian, star another
+  3. `d2g reprocess <night id> --space ~/dream2gether-space` → edited + starred still there?
+- Mac epic all done. Next: B-009 synthetic test chats (for model bake-off B-012 on your Mac).
+
 ## 2026-12-09 14:14 UTC · B-024 month recap page ✅ (+ B-401, B-402)
 - B-023 CI green.
 - `d2g recap 2026-10`: writes `months/2026-10.md`. AI writes title + journal. Code counts all numbers.

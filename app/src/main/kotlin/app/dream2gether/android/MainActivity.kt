@@ -28,6 +28,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import app.dream2gether.core.model.MomentId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -169,10 +171,16 @@ private fun ColumnScope.SpaceHome(
     onSaved: () -> Unit,
     session: SpaceSession,
 ) {
+    val member = summary.space.members.firstOrNull { it.id == me }
+    var openMoment by rememberSaveable { mutableStateOf<String?>(null) }
+    val momentId = openMoment
+    if (momentId != null) {
+        MomentScreen(session, MomentId(momentId), me = member?.name ?: "Me", onBack = { openMoment = null; onSaved() })
+        return
+    }
     Title(summary.space.name)
     Body("${summary.nights.size} nights · ${summary.moments} moments")
     Spacer(Modifier.height(20.dp))
-    val member = summary.space.members.firstOrNull { it.id == me }
     if (member == null) {
         Body("Who's holding this phone?")
         Spacer(Modifier.height(8.dp))
@@ -212,6 +220,7 @@ private fun ColumnScope.SpaceHome(
         jobs = jobs,
         onTranscribe = { night -> NightJobs.transcribe(context, session, night.id) },
         onPickMoments = { night -> NightJobs.pickMoments(context, session, night.id) },
+        onOpenMoment = { id -> openMoment = id.value },
         onPlay = { night ->
             playError = null
             val uri = night.audioPath?.let(session::uriOf)

@@ -1,5 +1,6 @@
 package app.dream2gether.android
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.dream2gether.core.model.MomentId
 import app.dream2gether.core.model.NightStatus
 import app.dream2gether.core.space.NightRow
 
@@ -32,6 +34,7 @@ fun NightsList(
     jobs: Map<String, NightJob> = emptyMap(),
     onTranscribe: (NightRow) -> Unit = {},
     onPickMoments: (NightRow) -> Unit = {},
+    onOpenMoment: (MomentId) -> Unit = {},
 ) {
     if (nights.isEmpty()) {
         Text("No nights yet. Tonight's the first one 🌙", color = Soft.copy(alpha = 0.6f), modifier = modifier)
@@ -39,7 +42,7 @@ fun NightsList(
     }
     LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items(nights, key = { it.id.value }) { night ->
-            NightItem(night, night.id.value == playing, onPlay, jobs[night.id.value], onTranscribe, onPickMoments)
+            NightItem(night, night.id.value == playing, onPlay, jobs[night.id.value], onTranscribe, onPickMoments, onOpenMoment)
         }
     }
 }
@@ -52,19 +55,31 @@ private fun NightItem(
     job: NightJob?,
     onTranscribe: (NightRow) -> Unit,
     onPickMoments: (NightRow) -> Unit,
+    onOpenMoment: (MomentId) -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
             Text("${night.day} · ${night.time} · ${night.minutes} min · ${night.recordedBy}", color = Soft, fontSize = 15.sp)
+            if (job == null && night.moments.isNotEmpty()) {
+                night.moments.forEachIndexed { i, label ->
+                    val id = night.momentIds.getOrNull(i)
+                    Text(
+                        label,
+                        color = Soft.copy(alpha = 0.85f),
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(vertical = 3.dp).then(if (id != null) Modifier.clickable { onOpenMoment(id) } else Modifier),
+                    )
+                }
+            }
             val detail = when {
                 job != null -> job.text
-                night.moments.isNotEmpty() -> night.moments.joinToString("   ")
+                night.moments.isNotEmpty() -> null
                 night.status == NightStatus.RECORDED -> "Recorded · not processed yet"
                 night.status == NightStatus.TRANSCRIBED -> "Transcribed · ${night.lines} lines · moments next"
                 night.status == NightStatus.FAILED -> "⚠️ ${night.error ?: "Processing failed"}"
                 else -> "No favourite moments in this one"
             }
-            Text(detail, color = Soft.copy(alpha = 0.65f), fontSize = 13.sp)
+            detail?.let { Text(it, color = Soft.copy(alpha = 0.65f), fontSize = 13.sp) }
             val idle = job?.running != true
             // A failed night retries the step it got stuck on: no transcript yet, or no moments yet.
             val failed = night.status == NightStatus.FAILED

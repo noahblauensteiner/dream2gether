@@ -1,0 +1,64 @@
+package app.dream2gether.android
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.dream2gether.core.model.Category
+import app.dream2gether.core.model.Comment
+import app.dream2gether.core.model.DateConfidence
+import app.dream2gether.core.model.Moment
+import app.dream2gether.core.model.MomentId
+import app.dream2gether.core.model.NightId
+import kotlinx.datetime.LocalDate
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+
+/** The moment screen edits fields and toggles ⭐ / 🙈 / comments through callbacks (B-302). */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
+class MomentViewTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val ramen = Moment(
+        id = MomentId("m-2026-10-07-ramen-n9qe"), title = "Ramen from scratch", emoji = "🍜",
+        date = LocalDate(2026, 10, 7), dateConfidence = DateConfidence.EXACT, categories = listOf(Category.entries.first()),
+        night = NightId("s-2026-10-07-2250-sam"), story = "We made ramen.", quote = "I'd do it again tomorrow.",
+        comments = listOf(Comment("Alex", "8 Oct", "Best soup of my life.")),
+    )
+
+    @Test
+    fun star_private_and_comment_go_through_the_callbacks() {
+        var star: Boolean? = null
+        var private: Boolean? = null
+        var comment: String? = null
+        compose.setContent { MomentView(ramen, onStar = { star = it }, onPrivate = { private = it }, onSave = { _, _, _ -> }, onComment = { comment = it }) }
+        compose.onNodeWithText("“I'd do it again tomorrow.”").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Alex · 8 Oct: Best soup of my life.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("☆ Star").performScrollTo().performClick()
+        compose.onNodeWithText("👀 Shared").performScrollTo().performClick()
+        compose.onNodeWithText("Add a comment").performScrollTo().performTextInput("Less salt next time.")
+        compose.onNodeWithText("Add").performScrollTo().performClick()
+        assertEquals(true, star)
+        assertEquals(true, private)
+        assertEquals("Less salt next time.", comment)
+    }
+
+    @Test
+    fun save_is_enabled_once_something_changed() {
+        var saved: Triple<String, String, String>? = null
+        compose.setContent { MomentView(ramen, onStar = {}, onPrivate = {}, onSave = { t, e, s -> saved = Triple(t, e, s) }, onComment = {}) }
+        compose.onNodeWithText("Save").assertIsNotEnabled()
+        compose.onNodeWithText("Ramen from scratch").performTextReplacement("Six-hour ramen")
+        compose.onNodeWithText("Save").performScrollTo().performClick()
+        assertEquals(Triple("Six-hour ramen", "🍜", "We made ramen."), saved)
+    }
+}

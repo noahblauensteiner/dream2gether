@@ -2,6 +2,17 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:32 UTC · B-302 moment screen ✅
+
+- Tap moment under its night → own screen. Change emoji, title, story. Save.
+- ==Highlight==: select text, tap. Tap again inside → gone. Same `==` as Obsidian.
+- ⭐ star, 🙈 private, 💬 comments (your name + day, e.g. `Kim · 10 Dec`). Saved right away.
+- New title shows in night list too (night note label kept in step).
+- Edited title/story = "edited": re-run of the night keeps it. ⭐/🙈/💬 don't count as edits.
+- Typing then tapping ⭐ keeps what you typed.
+- Tests: core/cli 134 green (+3 edit tests). App moment-screen tests on CI.
+- Next: B-303 ▶️ hear a moment's stretch of the recording.
+
 ## 2026-12-09 18:28 UTC · B-301 morning "Last night" card + notification ✅
 
 - Home screen top: card "Last night · Wed 9 Dec" with its moments. Two recordings same evening → one card.

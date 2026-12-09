@@ -1,6 +1,7 @@
 package app.dream2gether.core.space
 
 import app.dream2gether.core.extract.DateRef
+import app.dream2gether.core.model.MomentId
 import app.dream2gether.core.model.NightId
 import app.dream2gether.core.model.NightStatus
 import app.dream2gether.core.notes.shortDay
@@ -30,6 +31,8 @@ data class NightRow(
     val error: String? = null,
     /** The evening it belongs to (a chat after midnight counts for the day before). */
     val evening: LocalDate? = null,
+    /** Ids of [moments], same order. */
+    val momentIds: List<MomentId> = emptyList(),
 )
 
 /**
@@ -56,6 +59,7 @@ object NightList {
                     device = n.device,
                     error = n.error,
                     evening = DateRef.eveningOf(n.recordedAt),
+                    momentIds = n.moments.map { it.id },
                 )
             }
     }

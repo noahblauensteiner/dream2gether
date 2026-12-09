@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.dream2gether.core.model.MomentId
 import app.dream2gether.core.model.NightId
 import app.dream2gether.core.model.NightStatus
 import app.dream2gether.core.space.NightRow
@@ -42,6 +43,15 @@ class NightsListTest {
         compose.onNodeWithText("Recorded · not processed yet").assertIsDisplayed()
         compose.onNodeWithContentDescription("Play Thu 8 Oct").performClick()
         assertEquals("s-2026-10-08-2310-noah", played)
+    }
+
+    @Test
+    fun tapping_a_moment_opens_it() {
+        var opened: String? = null
+        val withIds = rows.map { if (it.moments.isEmpty()) it else it.copy(momentIds = listOf(MomentId("m-2026-10-07-ramen-n9qe"))) }
+        compose.setContent { NightsList(withIds, playing = null, onPlay = {}, onOpenMoment = { opened = it.value }) }
+        compose.onNodeWithText("🍜 Ramen from scratch").performClick()
+        assertEquals("m-2026-10-07-ramen-n9qe", opened)
     }
 
     @Test

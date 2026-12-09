@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
+import app.dream2gether.core.backup.Backup
 import app.dream2gether.core.model.Member
 import app.dream2gether.core.model.Space
 import app.dream2gether.core.space.SpaceInit
@@ -89,6 +90,19 @@ class SpaceSession(val context: Context) {
         val space = Space(name = spaceName.trim(), members = members, timezone = ZoneId.systemDefault().id)
         SpaceInit.create(TreeSpaceStore(SafDocNode(context.contentResolver, root)), space)
         prefs.me = me.id
+        return load()
+    }
+
+    /**
+     * Opens an encrypted backup into [folder], which must be empty (B-405b). A wrong passphrase
+     * writes nothing. Blocking.
+     */
+    fun restore(folder: Uri, backup: Uri, passphrase: CharArray, progress: (Int) -> Unit = {}): State {
+        val root = DocumentFile.fromTreeUri(context, folder) ?: error("Folder is gone")
+        check(root.listFiles().isEmpty()) { "Restore into an empty folder, so nothing gets mixed up." }
+        val input = context.contentResolver.openInputStream(backup) ?: error("Can't read the backup")
+        input.buffered().use { Backup.restore(it, passphrase, TreeSpaceStore(SafDocNode(context.contentResolver, root)), progress) }
+        prefs.me = null
         return load()
     }
 

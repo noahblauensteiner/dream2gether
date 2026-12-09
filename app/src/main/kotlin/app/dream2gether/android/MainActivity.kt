@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import app.dream2gether.core.backup.BackupReminder
 import app.dream2gether.core.model.MomentId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -103,9 +104,15 @@ fun App(session: SpaceSession) {
             when (val s = state) {
                 null -> Text("…", color = Night.onBackground)
                 SpaceSession.State.NoFolder -> ChooseFolder { picker.launch(null) }
-                is SpaceSession.State.NeedsSpace -> CreateSpace(s, onCreate = { name, me, partner ->
-                    run { session.create(s.folder, name, me, partner) }
-                }, onOtherFolder = { picker.launch(null) })
+                is SpaceSession.State.NeedsSpace -> {
+                    CreateSpace(s, onCreate = { name, me, partner ->
+                        run { session.create(s.folder, name, me, partner) }
+                    }, onOtherFolder = { picker.launch(null) })
+                    if (!s.notEmpty) {
+                        Spacer(Modifier.height(24.dp))
+                        RestoreFromBackup(session, s.folder, onRestored = { state = it })
+                    }
+                }
                 is SpaceSession.State.Open -> SpaceHome(s.summary, session.prefs.me, onPickMe = { id ->
                     session.prefs.me = id
                     run { session.load() }
@@ -176,6 +183,7 @@ private fun ColumnScope.SpaceHome(
     var showCollections by rememberSaveable { mutableStateOf(false) }
     var showConflicts by rememberSaveable { mutableStateOf(false) }
     var showWrapped by rememberSaveable { mutableStateOf(false) }
+    var showBackup by rememberSaveable { mutableStateOf(false) }
     val momentId = openMoment
     if (momentId != null) {
         MomentScreen(session, MomentId(momentId), me = member?.name ?: "Me", onBack = { openMoment = null; onSaved() })
@@ -183,6 +191,10 @@ private fun ColumnScope.SpaceHome(
     }
     if (showWrapped) {
         WrappedScreen(session, onBack = { showWrapped = false })
+        return
+    }
+    if (showBackup) {
+        BackupScreen(session, onBack = { showBackup = false })
         return
     }
     if (showConflicts) {
@@ -225,6 +237,16 @@ private fun ColumnScope.SpaceHome(
             Text("⚠️ ${if (n == 1) "1 note was" else "$n notes were"} changed on both phones: pick which to keep", color = Color(0xFFE9C46A))
         }
     }
+    var remindLater by remember { mutableStateOf(false) }
+    val prefs = session.prefs
+    if (!remindLater && BackupReminder.due(prefs.lastBackup, prefs.backupSnoozedUntil, summary.nights.size, today())) {
+        BackupReminderCard(
+            label = BackupReminder.label(prefs.lastBackup, today()),
+            onBackup = { showBackup = true },
+            onLater = { prefs.backupSnoozedUntil = BackupReminder.snoozeUntil(today()); remindLater = true },
+            onAlreadyDid = { prefs.lastBackup = today(); remindLater = true },
+        )
+    }
     summary.lastNight?.let {
         LastNightCard(it)
         Spacer(Modifier.height(12.dp))
@@ -259,9 +281,10 @@ private fun ColumnScope.SpaceHome(
         TextButton(onClick = { showCollections = true }) { Text("📚 Collections") }
     }
     Row(horizontalArrangement = Arrangement.Center) {
+        TextButton(onClick = { showBackup = true }) { Text("🔐 Backup") }
         TextButton(onClick = { showModels = !showModels }) { Text(if (showModels) "Hide models" else "Models") }
-        TextButton(onClick = onOtherFolder) { Text("Use another folder") }
     }
+    TextButton(onClick = onOtherFolder) { Text("Use another folder") }
 }
 
 @Composable

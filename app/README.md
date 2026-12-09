@@ -59,6 +59,14 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   and a voice clip per moment unless you switch 🔊 off). Then **Share** or **Save to…** (any
   folder you pick). Private moments, full nights and transcripts stay on the phone. Clips are
   cut from the night without re-encoding.
+- **🔐 Backup.** Home → **🔐 Backup**: type a passphrase twice, then pick where the
+  `dream2gether-backup-YYYY-MM-DD.d2g` file goes (a USB stick, Downloads, a computer). It's the
+  whole space, encrypted; the Mac opens it with `d2g restore`. Without the passphrase nobody can
+  open it.
+- **Monthly nudge.** After your first 5 nights, and then a month after each backup, Home shows
+  a small card: **Back up**, **Later** (quiet for a week) or **Already did** (made one on the Mac).
+- **Restore on a new phone.** Choose an empty folder; under "New space" pick **Pick a .d2g
+  backup**, type the passphrase, **Restore**. A wrong passphrase writes nothing.
 - **Changed on both phones.** If Syncthing finds a note changed on both phones before they
   synced, it keeps a second copy. The home screen then says so; tap it to see the lines that
   differ and keep one version.

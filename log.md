@@ -2,6 +2,16 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 19:11 UTC · B-405b Backup on the phone + monthly nudge ✅
+
+- Home → **🔐 Backup**: passphrase twice → "Save backup to…" (system file picker) → `.d2g`. Same format as Mac, Mac can open it.
+- New phone: pick empty folder → **Pick a .d2g backup** → passphrase → **Restore** → "who's holding this phone?".
+- Nudge card on Home: after 5 nights, then 30 days after each backup. **Later** = quiet 1 week. **Already did** = made on Mac.
+- Rule in core (`BackupReminder`), tested. Per phone: doesn't know about Mac backups, hence "Already did".
+- Passphrase kept only in memory, wiped after use. No new permission (file picker).
+- Tests: core/cli 183 green (+4). App backup/restore/nudge view tests on CI.
+- Next: M5 (B-501…).
+
 ## 2026-12-09 19:07 UTC · B-405a Encrypted backup (Mac) ✅
 
 - B-405 split: **a** = format + Mac (this), **b** = phone + monthly reminder.

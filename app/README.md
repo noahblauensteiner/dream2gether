@@ -86,6 +86,10 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   `error:`) says why; tap Transcribe / Pick moments to retry. To try the overnight job without
   waiting: plug the phone into the Mac and run
   `adb shell cmd jobscheduler run -f app.dream2gether 204`.
+- **⏰ Bedtime nudge.** Off until you switch it on (Home → **⏰ Nudge**). Pick a time in
+  15-minute steps; around then a notification asks tonight's question. Skipped on evenings
+  this phone already recorded. It may come up to 15 minutes late (no exact-alarm permission),
+  and after a restart it's set again the next time you open the app (no boot permission).
 
 **Privacy, enforced at build time**
 

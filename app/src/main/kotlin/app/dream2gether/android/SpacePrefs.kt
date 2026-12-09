@@ -3,7 +3,9 @@ package app.dream2gether.android
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.edit
+import app.dream2gether.core.questions.BedtimeReminder
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 /** Which space folder this phone uses and who "me" is. Kept on the phone only (backups are off). */
 class SpacePrefs(context: Context) {
@@ -28,7 +30,24 @@ class SpacePrefs(context: Context) {
         get() = prefs.getString(BACKUP_SNOOZE, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         set(value) = prefs.edit { putString(BACKUP_SNOOZE, value?.toString()) }
 
+    /** Bedtime nudge (B-502): off until you switch it on. */
+    var bedtimeOn: Boolean
+        get() = prefs.getBoolean(BEDTIME_ON, false)
+        set(value) = prefs.edit { putBoolean(BEDTIME_ON, value) }
+
+    var bedtimeAt: LocalTime
+        get() = BedtimeReminder.parse(prefs.getString(BEDTIME_AT, null)) ?: BedtimeReminder.DEFAULT
+        set(value) = prefs.edit { putString(BEDTIME_AT, BedtimeReminder.label(value)) }
+
+    /** The last evening this phone recorded, so the nudge skips it. */
+    var lastRecordedEvening: LocalDate?
+        get() = prefs.getString(LAST_EVENING, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        set(value) = prefs.edit { putString(LAST_EVENING, value?.toString()) }
+
     private companion object {
+        const val BEDTIME_ON = "bedtime_on"
+        const val BEDTIME_AT = "bedtime_at"
+        const val LAST_EVENING = "last_recorded_evening"
         const val FOLDER = "folder"
         const val ME = "me"
         const val LAST_BACKUP = "last_backup"

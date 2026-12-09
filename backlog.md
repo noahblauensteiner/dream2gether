@@ -95,7 +95,7 @@ are folded in here.
 | ID | Item | Status |
 |---|---|---|
 | B-501 | Evening questions: rotation and specials | ✅ |
-| B-502 | Bedtime reminder (opt-in) | ⬜ |
+| B-502 | Bedtime reminder (opt-in) | ✅ |
 | B-503 | Optional biometric app lock | ⬜ |
 | B-504 | Polish: accessibility, dark-room UI, empty states | ⬜ |
 

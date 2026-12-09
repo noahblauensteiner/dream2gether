@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import app.dream2gether.core.extract.DateRef
 import app.dream2gether.core.model.NightId
 import app.dream2gether.core.notes.shortDay
 import app.dream2gether.core.process.PendingRecording
@@ -130,6 +131,7 @@ class RecorderService : Service() {
             return
         }
         PendingRecordings.add(this, PendingRecording.of(a.by, ThisPhone.device(), a.at, a.offset, seconds, a.question, "m4a"))
+        SpacePrefs(this).lastRecordedEvening = DateRef.eveningOf(a.at) // tonight's bedtime nudge can stay quiet (B-502)
         RecordingBus.set(RecordingBus.State.Saving)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         scope.launch {

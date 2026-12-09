@@ -2,6 +2,16 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 19:22 UTC · B-502 Bedtime nudge ✅
+
+- Home → **⏰ Nudge**: switch on, time in 15-min steps (default 22:30). Off by default.
+- Notification "🌙 Favourite moment time?" + tonight's question (special days too). Tap = open app.
+- Skipped on evenings this phone already recorded.
+- No new permission: inexact alarm (up to 15 min late), no boot receiver. After reboot: set again when app opens. Manifest guard still green.
+- Also fixed B-405b CI: a view test ran off Robolectric's screen (test only). Backup screen now scrolls.
+- Tests: core/cli 201 green (+4). App nudge view tests on CI.
+- Next: B-503 optional biometric app lock.
+
 ## 2026-12-09 19:18 UTC · B-501 Evening questions ✅
 
 - Tonight's question picked from the evening date only, so both phones + Mac ask the same thing.

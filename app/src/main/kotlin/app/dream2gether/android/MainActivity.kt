@@ -92,6 +92,7 @@ fun App(session: SpaceSession) {
         scope.launch {
             withContext(Dispatchers.IO) { PendingRecordings.saveAll(session.context) }
             NightProcessingJob.schedule(session.context)
+            Bedtime.schedule(session.context)
             run { session.load() }
         }
     }
@@ -287,13 +288,16 @@ private fun ColumnScope.SpaceHome(
     )
     playError?.let { Text(it, color = Color(0xFFE76F51)) }
     var showModels by remember { mutableStateOf(false) }
+    var showNudge by remember { mutableStateOf(false) }
     if (showModels) ModelsCard()
+    if (showNudge) BedtimeCard(session)
     Row(horizontalArrangement = Arrangement.Center) {
         TextButton(onClick = { showWrapped = true }) { Text("🎁 Wrapped") }
         TextButton(onClick = { showCollections = true }) { Text("📚 Collections") }
     }
     Row(horizontalArrangement = Arrangement.Center) {
         TextButton(onClick = { showBackup = true }) { Text("🔐 Backup") }
+        TextButton(onClick = { showNudge = !showNudge }) { Text("⏰ Nudge") }
         TextButton(onClick = { showModels = !showModels }) { Text(if (showModels) "Hide models" else "Models") }
     }
     Row(horizontalArrangement = Arrangement.Center) {

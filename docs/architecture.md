@@ -98,6 +98,9 @@ never overwritten.
      boot permissions.) It's scheduled after each recording and whenever the app opens.
    - It only takes nights this phone recorded, one at a time, oldest first. A failure is
      written into the night note (`status: failed`, `error:`) and waits for a tap to retry.
+   - The opt-in bedtime nudge is an inexact `AlarmManager` window (no exact-alarm permission)
+     and a non-exported receiver. It's re-set when it rings and when the app opens, instead of
+     a boot receiver (which would need another permission).
    - A "process now" button runs it immediately.
 3. **Decode**
    - `MediaExtractor`/`MediaCodec` converts the audio to 16 kHz mono PCM for the speech model.

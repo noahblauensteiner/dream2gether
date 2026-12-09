@@ -36,6 +36,10 @@
             android:name=".NightProcessingJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- The bedtime nudge's own alarm (B-502); nothing outside the app can send it. -->
+        <receiver
+            android:name=".BedtimeReceiver"
+            android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.share"

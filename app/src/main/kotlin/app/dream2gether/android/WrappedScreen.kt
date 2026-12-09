@@ -1,0 +1,130 @@
+package app.dream2gether.android
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.dream2gether.core.notes.MonthNote
+import app.dream2gether.core.recap.MonthStats
+import app.dream2gether.core.recap.WrappedStory
+import app.dream2gether.core.recap.YearMonthKey
+import app.dream2gether.core.space.SpaceLayout
+import app.dream2gether.core.space.SpaceReader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private val Soft = Color(0xFFD9D6E8)
+private val Gold = Color(0xFFE9C46A)
+private val Card = Color(0xFF1D2140)
+
+/** "October Wrapped" (B-403): pick a month, swipe through its story. */
+@Composable
+fun ColumnScope.WrappedScreen(session: SpaceSession, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    var months by remember { mutableStateOf<List<YearMonthKey>>(emptyList()) }
+    var month by remember { mutableStateOf<YearMonthKey?>(null) }
+    var pages by remember { mutableStateOf<List<WrappedStory.Page>?>(null) }
+    var problem by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(month) {
+        problem = null
+        runCatching {
+            withContext(Dispatchers.IO) {
+                val store = session.store() ?: error("Choose the space folder again")
+                val nights = SpaceReader.nights(store)
+                val moments = SpaceReader.moments(store)
+                val all = (moments.map { YearMonthKey.of(MonthStats.dayOf(it)) } +
+                    nights.map { YearMonthKey(it.recordedAt.year, it.recordedAt.month.ordinal + 1) })
+                    .distinct().sortedByDescending { it.toString() }
+                val pick = month ?: all.firstOrNull()
+                val story = pick?.let { p ->
+                    val page = store.readText(SpaceLayout.monthNote(p.toString()))?.let { runCatching { MonthNote.read(it) }.getOrNull() }
+                    WrappedStory.pages(MonthStats.compute(p, nights, moments), page)
+                }
+                Triple(all, pick, story)
+            }
+        }.onSuccess { (all, pick, story) ->
+            months = all
+            if (month == null) month = pick
+            pages = story
+        }.onFailure { e -> problem = e.message ?: e.toString() }
+    }
+
+    TextButton(onClick = onBack) { Text("← Back") }
+    if (months.size > 1) {
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            months.forEach { m ->
+                TextButton(onClick = { month = m }) {
+                    Text("${m.name.take(3)} ${m.year}", color = if (m == month) Gold else Soft.copy(alpha = 0.7f))
+                }
+            }
+        }
+    }
+    val story = pages
+    when {
+        problem != null -> Text(problem!!, color = Color(0xFFE76F51))
+        months.isEmpty() && story == null -> Text("No nights yet. Your first Wrapped comes after a few evenings 🌙", color = Soft)
+        story == null -> Text("…", color = Soft)
+        else -> WrappedView(story, modifier = Modifier.weight(1f))
+    }
+}
+
+/** The story pages: swipe, or tap Next. */
+@Composable
+fun WrappedView(pages: List<WrappedStory.Page>, modifier: Modifier = Modifier) {
+    val pager = rememberPagerState(pageCount = { pages.size })
+    val scope = rememberCoroutineScope()
+    Column(modifier = modifier.fillMaxWidth()) {
+        HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { i ->
+            val p = pages[i]
+            Column(
+                modifier = Modifier.fillMaxSize().padding(8.dp).background(Card, RoundedCornerShape(20.dp)).padding(24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(p.emoji, fontSize = 64.sp)
+                Spacer(Modifier.height(16.dp))
+                Text(p.headline, color = Gold, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(16.dp))
+                p.lines.forEach { Text(it, color = Soft, fontSize = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 4.dp)) }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text("${pager.currentPage + 1} / ${pages.size}", color = Soft.copy(alpha = 0.6f), fontSize = 13.sp, modifier = Modifier.weight(1f))
+            if (pager.currentPage < pages.lastIndex) {
+                TextButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) { Text("Next →") }
+            }
+        }
+    }
+}

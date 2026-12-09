@@ -175,9 +175,14 @@ private fun ColumnScope.SpaceHome(
     var openMoment by rememberSaveable { mutableStateOf<String?>(null) }
     var showCollections by rememberSaveable { mutableStateOf(false) }
     var showConflicts by rememberSaveable { mutableStateOf(false) }
+    var showWrapped by rememberSaveable { mutableStateOf(false) }
     val momentId = openMoment
     if (momentId != null) {
         MomentScreen(session, MomentId(momentId), me = member?.name ?: "Me", onBack = { openMoment = null; onSaved() })
+        return
+    }
+    if (showWrapped) {
+        WrappedScreen(session, onBack = { showWrapped = false })
         return
     }
     if (showConflicts) {
@@ -250,7 +255,10 @@ private fun ColumnScope.SpaceHome(
     var showModels by remember { mutableStateOf(false) }
     if (showModels) ModelsCard()
     Row(horizontalArrangement = Arrangement.Center) {
-        TextButton(onClick = { showCollections = true }) { Text("Collections") }
+        TextButton(onClick = { showWrapped = true }) { Text("🎁 Wrapped") }
+        TextButton(onClick = { showCollections = true }) { Text("📚 Collections") }
+    }
+    Row(horizontalArrangement = Arrangement.Center) {
         TextButton(onClick = { showModels = !showModels }) { Text(if (showModels) "Hide models" else "Models") }
         TextButton(onClick = onOtherFolder) { Text("Use another folder") }
     }

@@ -84,7 +84,7 @@ are folded in here.
 |---|---|---|
 | B-401 | Stats engine in `core` (counts, streaks, podium, cast and places), done with B-024 | ✅ |
 | B-402 | Month note: generated stats, LLM title and journal; your edits kept, done with B-024 | ✅ |
-| B-403 | Recap story screen ("Month Wrapped") | ⬜ |
+| B-403 | Recap story screen ("Month Wrapped") | ✅ |
 | B-404 | Handover export bundle (zip with photos and voice clips) per [format](docs/journal-handover-format.md) | ⬜ |
 | B-405 | Encrypted backup and restore, plus a monthly reminder | ⬜ |
 

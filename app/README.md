@@ -50,6 +50,10 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   note, so it's the same in Obsidian. Boards (`.canvas`) are listed too: **Open in Obsidian**
   opens them in the Obsidian app, if it's on the phone (the vault name is the space folder's
   name).
+- **🎁 Wrapped.** The month as a story: swipe (or tap Next) through how many nights you talked,
+  your longest streak, what the month was about, first times, who and where, your ⭐ favourites,
+  the best quote and the journal (if `d2g recap` wrote one on the Mac). Pick another month at
+  the top. Private moments are never counted.
 - **Changed on both phones.** If Syncthing finds a note changed on both phones before they
   synced, it keeps a second copy. The home screen then says so; tap it to see the lines that
   differ and keep one version.

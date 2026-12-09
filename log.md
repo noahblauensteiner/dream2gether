@@ -2,6 +2,15 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:50 UTC · B-403 Month Wrapped ✅
+
+- Home → **🎁 Wrapped**: month as swipe story. Newest month first, chips to pick another.
+- Pages: cover (month note title if any) → nights + streak → 🥇🥈🥉 podium → first times → cast + places → ⭐ → quote → journal → photos → "see you next month".
+- Empty pages skipped. Empty month: 2 kind pages. Private moments never counted (stats engine already).
+- Journal comes from month note (`d2g recap` on Mac). Phone writing it itself: later.
+- Tests: core/cli 148 green (+2, demo October story). App pager test on CI.
+- Next: B-404 handover export bundle.
+
 ## 2026-12-09 18:47 UTC · B-308 merge two moments ✅ · M3 done
 
 - Moment screen: **🔗 Merge with another moment…** → pick one (same night first, then nearest date) → asks → Merge.

@@ -196,6 +196,10 @@ private fun ColumnScope.SpaceHome(
     val jobs by NightJobs.state.collectAsState()
     val changes by NightJobs.changes.collectAsState()
     LaunchedEffect(changes) { if (changes > 0) onSaved() }
+    summary.lastNight?.let {
+        LastNightCard(it)
+        Spacer(Modifier.height(12.dp))
+    }
     if (summary.pending > 0 && jobs.values.none { it.running }) {
         val n = summary.pending
         TextButton(onClick = { NightJobs.processAll(context, session) }) {

@@ -30,6 +30,9 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   under `moments/`). Keep the app open while it runs.
 - **Pick moments.** A transcribed night without moments (say, you added the `.gguf` later, or
   picking failed) shows **Pick moments**. Edited or ⭐ moments are kept if you run it again.
+- **Last night.** In the morning a card at the top shows last night's moments (all recordings
+  of that evening together), or that it's still processing. When the overnight run finds
+  moments, a silent notification says so; the lock screen only shows that they're ready.
 - **Overnight.** You don't have to tap anything: nights this phone recorded are processed by
   themselves once it's charging and idle (screen off a while, e.g. on the nightstand). Or tap
   **Process N nights now** above the list. If a night fails, its row (and the night note's

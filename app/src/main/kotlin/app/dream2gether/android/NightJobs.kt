@@ -9,6 +9,7 @@ import app.dream2gether.core.process.NightQueue
 import app.dream2gether.core.process.NightQueue.Step
 import app.dream2gether.core.process.NightReprocessor
 import app.dream2gether.core.process.NightTranscriber
+import app.dream2gether.core.space.LastNight
 import app.dream2gether.core.space.NightList
 import app.dream2gether.core.space.SpaceLayout
 import app.dream2gether.core.space.SpaceReader
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.toKotlinLocalDateTime
 import java.io.File
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
@@ -92,12 +94,21 @@ object NightJobs {
         scope.launch {
             PendingRecordings.saveAll(app)
             val tried = mutableSetOf<NightQueue.Todo>()
+            val done = mutableSetOf<NightId>()
             while (!stopQueue) {
                 val todo = pending(app, session).firstOrNull { it !in tried && mutable.value[it.id.value]?.running != true } ?: break
                 tried += todo
-                runStep(app, session, todo.id, todo.step)
+                if (runStep(app, session, todo.id, todo.step)) done += todo.id
             }
+            if (done.isNotEmpty()) runCatching { morningNotice(app, session, done) }
         }
+
+    /** Tell them in the morning, if last night is among the nights just done and has moments. */
+    private fun morningNotice(app: Context, session: SpaceSession, done: Set<NightId>) {
+        val store = session.store() ?: return
+        val card = LastNight.of(NightList.build(store), java.time.LocalDateTime.now().toKotlinLocalDateTime()) ?: return
+        if (card.nights.any { it in done }) MorningNotice.post(app, card)
+    }
 
     /** The system wants its resources back: finish the night in hand, then stop. */
     fun stopAfterCurrent() {
@@ -111,7 +122,8 @@ object NightJobs {
         scope.launch { runStep(app, session, id, step) }
     }
 
-    private suspend fun runStep(app: Context, session: SpaceSession, id: NightId, step: Step) {
+    /** True when the step worked (or had nothing to do). */
+    private suspend fun runStep(app: Context, session: SpaceSession, id: NightId, step: Step): Boolean {
         set(id, WAITING)
         val result = runCatching {
             heavy.withLock {
@@ -144,6 +156,7 @@ object NightJobs {
             if (error == null) jobs - id.value else jobs + (id.value to NightJob("⚠️ ${message(error)}", running = false))
         }
         finished.update { it + 1 }
+        return error == null
     }
 
     private fun transcribeNow(app: Context, session: SpaceSession, store: SpaceStore, id: NightId, audioFile: String) {

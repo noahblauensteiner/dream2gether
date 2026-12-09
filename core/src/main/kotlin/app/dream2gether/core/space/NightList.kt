@@ -1,8 +1,10 @@
 package app.dream2gether.core.space
 
+import app.dream2gether.core.extract.DateRef
 import app.dream2gether.core.model.NightId
 import app.dream2gether.core.model.NightStatus
 import app.dream2gether.core.notes.shortDay
+import kotlinx.datetime.LocalDate
 
 /** One line in the app's list of nights. */
 data class NightRow(
@@ -26,6 +28,8 @@ data class NightRow(
     val device: String = "",
     /** Why processing failed, when [status] is FAILED. */
     val error: String? = null,
+    /** The evening it belongs to (a chat after midnight counts for the day before). */
+    val evening: LocalDate? = null,
 )
 
 /**
@@ -51,6 +55,7 @@ object NightList {
                     memberId = n.recordedBy,
                     device = n.device,
                     error = n.error,
+                    evening = DateRef.eveningOf(n.recordedAt),
                 )
             }
     }

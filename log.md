@@ -2,6 +2,16 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:28 UTC · B-301 morning "Last night" card + notification ✅
+
+- Home screen top: card "Last night · Wed 9 Dec" with its moments. Two recordings same evening → one card.
+- Still processing / failed / no moments: card says so. Card gone after a day.
+- After 01:00 it's still "Tonight": chat after midnight counts for the evening before.
+- Overnight run found moments → silent notification "🌙 Last night: 3 favourite moments". Lock screen: only "moments are ready".
+- Tests: core/cli 131 green (+4 card tests). App card test on CI.
+- B-204 CI: still running at commit time.
+- Next: B-302 moment screen (edit, ⭐, 🙈, highlight, comments).
+
 ## 2026-12-09 18:25 UTC · B-204 phone works the nights by itself overnight ✅
 
 - Phone charging + idle → job wakes, does waiting nights: transcribe → pick moments. Oldest first, one at a time.

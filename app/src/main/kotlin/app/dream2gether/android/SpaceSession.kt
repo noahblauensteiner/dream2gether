@@ -8,16 +8,24 @@ import app.dream2gether.core.model.Member
 import app.dream2gether.core.model.Space
 import app.dream2gether.core.space.SpaceInit
 import app.dream2gether.core.process.NightQueue
+import app.dream2gether.core.space.LastNight
 import app.dream2gether.core.space.NightList
 import app.dream2gether.core.space.NightRow
 import app.dream2gether.core.space.SpaceLayout
 import app.dream2gether.core.space.SpaceReader
 import app.dream2gether.core.space.TreeSpaceStore
+import kotlinx.datetime.toKotlinLocalDateTime
 import java.time.ZoneId
 
 /** What the home screen shows once a space is open. */
-/** [pending]: this phone's nights still to process ([NightJobs.pending]). */
-data class SpaceSummary(val space: Space, val nights: List<NightRow>, val moments: Int, val pending: Int = 0)
+/** [pending]: this phone's nights still to process ([NightJobs.pending]); [lastNight]: the morning card. */
+data class SpaceSummary(
+    val space: Space,
+    val nights: List<NightRow>,
+    val moments: Int,
+    val pending: Int = 0,
+    val lastNight: LastNight? = null,
+)
 
 /** Opening, creating and remembering the space folder. All calls do file I/O: keep them off the main thread. */
 class SpaceSession(val context: Context) {
@@ -61,6 +69,7 @@ class SpaceSession(val context: Context) {
             pending = prefs.me?.let { me ->
                 NightQueue.pending(nights, me, ThisPhone.device(), models.speech() != null, models.language() != null).size
             } ?: 0,
+            lastNight = LastNight.of(nights, java.time.LocalDateTime.now().toKotlinLocalDateTime()),
         )
         return State.Open(folder, summary)
     }

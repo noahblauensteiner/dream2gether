@@ -69,7 +69,7 @@ are folded in here.
 
 | ID | Item | Status |
 |---|---|---|
-| B-301 | Morning "Last night" card and notification | ⬜ |
+| B-301 | Morning "Last night" card and notification | ✅ |
 | B-302 | Moment screen: edit fields, ⭐ star, 🙈 private, ==highlight==, 💬 comments | ⬜ |
 | B-303 | ▶️ Hear-it: play a moment's stretch of the recording | ⬜ |
 | B-304 | Photos via Photo Picker, copied into the space | ⬜ |

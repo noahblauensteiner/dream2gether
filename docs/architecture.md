@@ -250,7 +250,7 @@ FileSeen  path, modified_at, hash        (to notice synced changes)
 | The mic is on only when someone presses the button | A foreground service started by the button, with a visible notification, auto-stop and a hard cap. |
 | The app sees only the photos you pick | Android Photo Picker, no gallery permission. |
 | Private moments stay inside the space | Excluded from recaps and exports. |
-| Exports go only where you put them | The system file picker chooses the destination. The app warns when that destination is a cloud folder. |
+| Exports go only where you put them | The system file picker chooses the destination. If that's off the phone (Drive, OneDrive, Dropbox…), the app asks before saving the unencrypted month export, and notes it for the encrypted backup. Share says it sends the zip unencrypted. |
 | Nobody else opens the journal | Optional app lock: the system fingerprint / face / PIN prompt, on open and after 30 s away; hidden from the recent-apps view. The app only learns yes or no. |
 
 ## Backup & restore

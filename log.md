@@ -2,6 +2,15 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 19:27 UTC · B-505 Cloud-folder warning ✅
+
+- Export "Save to…" picks Drive / OneDrive / Dropbox / other app → ⚠️ "not this phone, export isn't encrypted" → **Save anyway** or **Cancel** (cancel removes the empty file the picker made).
+- Phone storage, Downloads, USB = quiet.
+- Backup to a cloud: saves (it's encrypted) + note "keep a copy off the cloud too".
+- Share: line under it says the zip goes unencrypted to the app you pick.
+- Tests: app view + place tests on CI. Core/cli unchanged (203).
+- Next: B-504 polish.
+
 ## 2026-12-09 19:25 UTC · B-503 Optional app lock ✅
 
 - Home → **🔒 Lock**: switch on → system fingerprint / face / PIN prompt once → locked from now.

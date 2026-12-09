@@ -65,7 +65,8 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   [handover](../docs/journal-handover-format.md) into `fav-moments-2026-10.zip` (the note, photos,
   and a voice clip per moment unless you switch 🔊 off). Then **Share** or **Save to…** (any
   folder you pick). Private moments, full nights and transcripts stay on the phone. Clips are
-  cut from the night without re-encoding.
+  cut from the night without re-encoding. If the folder you pick is a cloud drive (Drive,
+  OneDrive, Dropbox…), it asks first: the export isn't encrypted.
 - **🔐 Backup.** Home → **🔐 Backup**: type a passphrase twice, then pick where the
   `dream2gether-backup-YYYY-MM-DD.d2g` file goes (a USB stick, Downloads, a computer). It's the
   whole space, encrypted; the Mac opens it with `d2g restore`. Without the passphrase nobody can

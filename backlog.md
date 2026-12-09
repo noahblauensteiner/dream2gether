@@ -98,7 +98,7 @@ are folded in here.
 | B-502 | Bedtime reminder (opt-in) | ✅ |
 | B-503 | Optional biometric app lock | ✅ |
 | B-504 | Polish: accessibility, dark-room UI, empty states | ⬜ |
-| B-505 | Warn when an export or backup goes to a cloud folder (Drive, OneDrive…), as [architecture](docs/architecture.md#privacy-guarantees-and-how-to-check-them) promises | ⬜ |
+| B-505 | Warn when an export or backup goes to a cloud folder (Drive, OneDrive…), as [architecture](docs/architecture.md#privacy-guarantees-and-how-to-check-them) promises | ✅ |
 
 ## Later (to be broken down when V1 is done)
 

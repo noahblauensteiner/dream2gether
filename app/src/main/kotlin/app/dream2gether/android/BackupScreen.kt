@@ -54,7 +54,8 @@ internal fun today() = kotlinx.datetime.LocalDate.parse(JavaDate.now().toString(
 sealed interface BackupState {
     data object Idle : BackupState
     data class Working(val done: Int, val total: Int) : BackupState
-    data class Done(val files: Int, val name: String) : BackupState
+    /** [cloud]: the place, when it's off the phone (B-505). */
+    data class Done(val files: Int, val name: String, val cloud: String? = null) : BackupState
     data class Failed(val message: String) : BackupState
 }
 
@@ -98,7 +99,7 @@ fun ColumnScope.BackupScreen(session: SpaceSession, onBack: () -> Unit) {
             }.onSuccess { (s, name) ->
                 session.prefs.lastBackup = today()
                 last = session.prefs.lastBackup
-                state = BackupState.Done(s.files, name)
+                state = BackupState.Done(s.files, name, CloudPlaces.cloudName(uri.authority))
             }.onFailure { e -> state = BackupState.Failed(e.message ?: e.toString()) }
         }
     }
@@ -129,7 +130,10 @@ fun BackupView(lastLabel: String, state: BackupState, onBackup: (CharArray) -> U
         Spacer(Modifier.height(12.dp))
         when (state) {
             is BackupState.Working -> Text("Sealing… ${state.done} / ${state.total} files", color = Soft)
-            is BackupState.Done -> Text("✅ Backed up ${state.files} files to ${state.name}", color = Gold)
+            is BackupState.Done -> {
+                Text("✅ Backed up ${state.files} files to ${state.name}", color = Gold)
+                state.cloud?.let { Text("It's on $it. It's encrypted, so only your passphrase opens it. Keep a copy off the cloud too.", color = Soft, fontSize = 13.sp) }
+            }
             else -> {
                 OutlinedTextField(first, { first = it }, label = { Text("Passphrase") }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),

@@ -65,6 +65,31 @@ class WrappedViewTest {
     }
 
     @Test
+    fun export_to_a_cloud_folder_asks_first() {
+        val clicks = mutableListOf<String>()
+        val done = MonthExport.Done(File("fav-moments-2026-10.zip"), moments = 12, photos = 4, clips = 12, missing = 0)
+        val ask = CloudAsk(android.net.Uri.parse("content://com.google.android.apps.docs.storage/document/x"), "Google Drive")
+        compose.setContent {
+            ExportView(YearMonthKey(2026, 10), ExportState.Ready(done, "3.2 MB", cloud = ask), clips = true, onClips = {}, onExport = {},
+                onShare = { clicks += "share" }, onSave = {}, onCloudOk = { clicks += "ok" }, onCloudCancel = { clicks += "cancel" })
+        }
+        compose.onNodeWithText("⚠️ That's Google Drive, not this phone.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Save anyway").performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Share").assertDoesNotExist()
+        assertEquals(listOf("ok", "cancel"), clicks)
+    }
+
+    @Test
+    fun export_says_where_it_went() {
+        val done = MonthExport.Done(File("fav-moments-2026-10.zip"), moments = 12, photos = 4, clips = 12, missing = 0)
+        compose.setContent {
+            ExportView(YearMonthKey(2026, 10), ExportState.Ready(done, "3.2 MB", saved = "Saved to Google Drive."), true, {}, {}, {}, {})
+        }
+        compose.onNodeWithText("✅ Saved to Google Drive.").assertIsDisplayed()
+    }
+
+    @Test
     fun export_row_shows_progress_and_failure() {
         compose.setContent {
             Column {

@@ -1,5 +1,7 @@
 package app.dream2gether.android
 
+import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -108,10 +110,14 @@ fun ColumnScope.WrappedScreen(session: SpaceSession, onBack: () -> Unit) {
 }
 
 /** What the export row shows (B-404b). */
+/** "Save to…" picked a place that may upload (B-505). */
+data class CloudAsk(val target: Uri, val place: String)
+
 sealed interface ExportState {
     data object Idle : ExportState
     data class Working(val done: Int, val total: Int) : ExportState
-    data class Ready(val done: MonthExport.Done, val size: String) : ExportState
+    /** [cloud]: a picked place off the phone, waiting for "Save anyway"; [saved]: where it went. */
+    data class Ready(val done: MonthExport.Done, val size: String, val cloud: CloudAsk? = null, val saved: String? = null) : ExportState
     data class Failed(val message: String) : ExportState
 }
 
@@ -121,13 +127,19 @@ private fun MonthExportBox(session: SpaceSession, month: YearMonthKey) {
     val scope = rememberCoroutineScope()
     var state by remember(month) { mutableStateOf<ExportState>(ExportState.Idle) }
     var clips by remember { mutableStateOf(true) }
+    fun write(ready: ExportState.Ready, uri: Uri, place: String?) {
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { MonthExport.saveTo(context, ready.done, uri) } }
+                .onSuccess { state = ready.copy(cloud = null, saved = "Saved${place?.let { " to $it" } ?: ""}.") }
+                .onFailure { e -> state = ExportState.Failed(e.message ?: e.toString()) }
+        }
+    }
     val saveTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         val ready = state as? ExportState.Ready
         if (uri != null && ready != null) {
-            scope.launch {
-                runCatching { withContext(Dispatchers.IO) { MonthExport.saveTo(context, ready.done, uri) } }
-                    .onFailure { e -> state = ExportState.Failed(e.message ?: e.toString()) }
-            }
+            val cloud = CloudPlaces.cloudName(uri.authority)
+            // Off the phone: ask first, the export isn't encrypted.
+            if (cloud != null) state = ready.copy(cloud = CloudAsk(uri, cloud), saved = null) else write(ready, uri, null)
         }
     }
     ExportView(
@@ -151,6 +163,14 @@ private fun MonthExportBox(session: SpaceSession, month: YearMonthKey) {
         },
         onShare = { (state as? ExportState.Ready)?.let { MonthExport.share(context, it.done) } },
         onSave = { (state as? ExportState.Ready)?.let { saveTo.launch(it.done.name) } },
+        onCloudOk = { (state as? ExportState.Ready)?.let { r -> r.cloud?.let { write(r, it.target, it.place) } } },
+        onCloudCancel = {
+            (state as? ExportState.Ready)?.let { r ->
+                // The picker already made an empty file there: take it away again.
+                r.cloud?.let { c -> runCatching { DocumentsContract.deleteDocument(context.contentResolver, c.target) } }
+                state = r.copy(cloud = null)
+            }
+        },
     )
 }
 
@@ -164,6 +184,8 @@ fun ExportView(
     onExport: () -> Unit,
     onShare: () -> Unit,
     onSave: () -> Unit,
+    onCloudOk: () -> Unit = {},
+    onCloudCancel: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         when (state) {
@@ -173,10 +195,25 @@ fun ExportView(
                 Text("📦 ${d.name} · ${state.size}", color = Gold)
                 Text("${d.moments} moments · ${d.photos} photos · ${d.clips} voice clips", color = Soft, fontSize = 13.sp)
                 if (d.missing > 0) Text("${d.missing} files couldn't be added.", color = Color(0xFFE76F51), fontSize = 13.sp)
-                Row {
-                    TextButton(onClick = onShare) { Text("Share") }
-                    TextButton(onClick = onSave) { Text("Save to…") }
-                    TextButton(onClick = onExport) { Text("Again") }
+                val cloud = state.cloud
+                if (cloud != null) {
+                    Text(
+                        "⚠️ That's ${cloud.place}, not this phone. The export isn't encrypted: the whole month " +
+                            "(stories, photos, voice clips) would be uploaded there.",
+                        color = Color(0xFFE76F51), fontSize = 13.sp,
+                    )
+                    Row {
+                        TextButton(onClick = onCloudOk) { Text("Save anyway") }
+                        TextButton(onClick = onCloudCancel) { Text("Cancel") }
+                    }
+                } else {
+                    state.saved?.let { Text("✅ $it", color = Gold, fontSize = 13.sp) }
+                    Row {
+                        TextButton(onClick = onShare) { Text("Share") }
+                        TextButton(onClick = onSave) { Text("Save to…") }
+                        TextButton(onClick = onExport) { Text("Again") }
+                    }
+                    Text("Share sends the zip, unencrypted, to the app you pick.", color = Soft.copy(alpha = 0.6f), fontSize = 12.sp)
                 }
             }
             else -> {

@@ -7,6 +7,7 @@ package app.dream2gether.core.space
 interface SpaceStore {
     fun exists(path: String): Boolean
     fun readText(path: String): String?
+    fun readBytes(path: String): ByteArray?
     fun writeText(path: String, text: String)
     fun writeBytes(path: String, bytes: ByteArray)
     fun ensureDir(path: String)
@@ -23,6 +24,7 @@ class InMemorySpaceStore : SpaceStore {
 
     override fun exists(path: String) = path in files || path in dirs
     override fun readText(path: String) = files[path]?.decodeToString()
+    override fun readBytes(path: String) = files[path]?.copyOf()
     override fun writeText(path: String, text: String) = writeBytes(path, text.encodeToByteArray())
     override fun writeBytes(path: String, bytes: ByteArray) { files[path] = bytes }
     override fun ensureDir(path: String) { dirs += path }

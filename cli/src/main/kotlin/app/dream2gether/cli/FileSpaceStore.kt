@@ -8,6 +8,7 @@ import kotlin.io.path.deleteIfExists
 import kotlin.io.path.exists
 import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.isRegularFile
+import kotlin.io.path.readBytes
 import kotlin.io.path.readText
 import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
@@ -23,6 +24,8 @@ class FileSpaceStore(val root: Path) : SpaceStore {
     override fun exists(path: String) = resolve(path).exists()
 
     override fun readText(path: String) = resolve(path).takeIf { it.isRegularFile() }?.readText()
+
+    override fun readBytes(path: String) = resolve(path).takeIf { it.isRegularFile() }?.readBytes()
 
     override fun writeText(path: String, text: String) {
         val p = resolve(path)

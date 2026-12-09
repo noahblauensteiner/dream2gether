@@ -1,6 +1,8 @@
 package app.dream2gether.android
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +19,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -95,7 +100,95 @@ fun ColumnScope.WrappedScreen(session: SpaceSession, onBack: () -> Unit) {
         problem != null -> Text(problem!!, color = Color(0xFFE76F51))
         months.isEmpty() && story == null -> Text("No nights yet. Your first Wrapped comes after a few evenings 🌙", color = Soft)
         story == null -> Text("…", color = Soft)
-        else -> WrappedView(story, modifier = Modifier.weight(1f))
+        else -> {
+            WrappedView(story, modifier = Modifier.weight(1f))
+            month?.let { MonthExportBox(session, it) }
+        }
+    }
+}
+
+/** What the export row shows (B-404b). */
+sealed interface ExportState {
+    data object Idle : ExportState
+    data class Working(val done: Int, val total: Int) : ExportState
+    data class Ready(val done: MonthExport.Done, val size: String) : ExportState
+    data class Failed(val message: String) : ExportState
+}
+
+@Composable
+private fun MonthExportBox(session: SpaceSession, month: YearMonthKey) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var state by remember(month) { mutableStateOf<ExportState>(ExportState.Idle) }
+    var clips by remember { mutableStateOf(true) }
+    val saveTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        val ready = state as? ExportState.Ready
+        if (uri != null && ready != null) {
+            scope.launch {
+                runCatching { withContext(Dispatchers.IO) { MonthExport.saveTo(context, ready.done, uri) } }
+                    .onFailure { e -> state = ExportState.Failed(e.message ?: e.toString()) }
+            }
+        }
+    }
+    ExportView(
+        month = month,
+        state = state,
+        clips = clips,
+        onClips = { clips = it },
+        onExport = {
+            state = ExportState.Working(0, 1)
+            scope.launch {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        MonthExport.build(context, session, month, clips) { d, t ->
+                            // Late progress must not hide the finished zip.
+                            scope.launch { if (state is ExportState.Working) state = ExportState.Working(d, t) }
+                        }
+                    }
+                }.onSuccess { done -> state = ExportState.Ready(done, MonthExport.sizeLabel(done.file.length())) }
+                    .onFailure { e -> state = ExportState.Failed(e.message ?: e.toString()) }
+            }
+        },
+        onShare = { (state as? ExportState.Ready)?.let { MonthExport.share(context, it.done) } },
+        onSave = { (state as? ExportState.Ready)?.let { saveTo.launch(it.done.name) } },
+    )
+}
+
+/** Export row under the story: voice clips on/off, Export, then Share / Save to…. */
+@Composable
+fun ExportView(
+    month: YearMonthKey,
+    state: ExportState,
+    clips: Boolean,
+    onClips: (Boolean) -> Unit,
+    onExport: () -> Unit,
+    onShare: () -> Unit,
+    onSave: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        when (state) {
+            is ExportState.Working -> Text("📦 Packing… ${state.done} / ${state.total}", color = Soft)
+            is ExportState.Ready -> {
+                val d = state.done
+                Text("📦 ${d.name} · ${state.size}", color = Gold)
+                Text("${d.moments} moments · ${d.photos} photos · ${d.clips} voice clips", color = Soft, fontSize = 13.sp)
+                if (d.missing > 0) Text("${d.missing} files couldn't be added.", color = Color(0xFFE76F51), fontSize = 13.sp)
+                Row {
+                    TextButton(onClick = onShare) { Text("Share") }
+                    TextButton(onClick = onSave) { Text("Save to…") }
+                    TextButton(onClick = onExport) { Text("Again") }
+                }
+            }
+            else -> {
+                if (state is ExportState.Failed) Text("Export failed: ${state.message}", color = Color(0xFFE76F51), fontSize = 13.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Switch(checked = clips, onCheckedChange = onClips)
+                    Text("🔊 voice clips", color = Soft, fontSize = 14.sp, modifier = Modifier.padding(start = 8.dp).weight(1f))
+                    Button(onClick = onExport) { Text("📦 Export ${month.name.take(3)}") }
+                }
+            }
+        }
+        Text("Private moments, full nights and transcripts stay on the phone.", color = Soft.copy(alpha = 0.6f), fontSize = 12.sp)
     }
 }
 

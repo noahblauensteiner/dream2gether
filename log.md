@@ -2,6 +2,16 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 19:02 UTC · B-404b Month export on the phone ✅
+
+- 🎁 Wrapped → under story: 🔊 clips switch + **📦 Export Oct**. Then **Share** or **Save to…**.
+- Same bundle as Mac (`fav-moments-2026-10.zip`): note + photos + clips. Core writes zip straight from space, one file at a time.
+- Clips: phone `.m4a` cut with MediaExtractor + MediaMuxer, no re-encode. `.wav` cut in core Kotlin.
+- Zip lives in app cache, only leaves via share sheet or Save to…. No new permission.
+- File that can't be added = counted + shown, export still finishes.
+- Tests: core/cli 164 green (+3: zip, wav cut). App export-row tests on CI. Clip cutter needs real phone (B-106 style check).
+- Next: B-405 encrypted backup + restore.
+
 ## 2026-12-09 18:58 UTC · B-404a Month handover export (Mac) ✅
 
 - B-404 split: **a** = core + Mac (this), **b** = phone.

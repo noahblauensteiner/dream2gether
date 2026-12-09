@@ -54,6 +54,11 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   your longest streak, what the month was about, first times, who and where, your ⭐ favourites,
   the best quote and the journal (if `d2g recap` wrote one on the Mac). Pick another month at
   the top. Private moments are never counted.
+- **📦 Export a month.** Under the story: **Export** packs the month's
+  [handover](../docs/journal-handover-format.md) into `fav-moments-2026-10.zip` (the note, photos,
+  and a voice clip per moment unless you switch 🔊 off). Then **Share** or **Save to…** (any
+  folder you pick). Private moments, full nights and transcripts stay on the phone. Clips are
+  cut from the night without re-encoding.
 - **Changed on both phones.** If Syncthing finds a note changed on both phones before they
   synced, it keeps a second copy. The home screen then says so; tap it to see the lines that
   differ and keep one version.

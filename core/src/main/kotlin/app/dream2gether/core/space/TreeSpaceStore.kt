@@ -40,7 +40,9 @@ class TreeSpaceStore(private val root: DocNode) : SpaceStore {
 
     override fun exists(path: String) = find(path) != null
 
-    override fun readText(path: String): String? = find(path)?.takeIf { !it.isDirectory }?.readBytes()?.decodeToString()
+    override fun readText(path: String): String? = readBytes(path)?.decodeToString()
+
+    override fun readBytes(path: String): ByteArray? = find(path)?.takeIf { !it.isDirectory }?.readBytes()
 
     override fun writeText(path: String, text: String) = writeBytes(path, text.encodeToByteArray())
 

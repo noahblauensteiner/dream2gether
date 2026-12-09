@@ -2,6 +2,17 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:01 UTC · B-203a llama.cpp inside the app ✅
+- B-201c CI green.
+- B-203 cut in 3: B-203a engine, B-203b model import, B-203c "Pick moments" button.
+- llama.cpp now compiled into app (own module). Source from PyPI package, pinned by hash.
+- Trap found + dodged: whisper and llama each bring own "ggml" brain parts. Same build = name clash.
+  Same app = could mix up at runtime → crash. Now: separate modules + each hides its ggml. CI checks it.
+- Bridge: load model, chat in model's own format, answer forced into JSON shape (same shape as Mac).
+- Checked C++ compiles against real headers here before CI. CI first try green (build 7 min).
+- Same moment-picking code as Mac now plugs into phone (core's LanguageModel).
+- Next: B-203b import AI model (.gguf) on phone.
+
 ## 2026-12-09 17:37 UTC · B-201c transcribe on phone ✅
 - B-202 CI green.
 - Recorded night in list → "Transcribe" button → phone unpacks m4a → whisper → transcript in night note.

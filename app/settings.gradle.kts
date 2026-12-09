@@ -22,3 +22,6 @@ rootProject.name = "dream2gether-app"
 
 // `core` comes straight from the main build.
 includeBuild("..")
+
+// llama.cpp in its own module (see llama/build.gradle.kts).
+include(":llama")

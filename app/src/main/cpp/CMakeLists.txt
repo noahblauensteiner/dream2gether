@@ -20,3 +20,5 @@ FetchContent_MakeAvailable(whisper)
 
 add_library(d2g_whisper SHARED d2g_whisper.c)
 target_link_libraries(d2g_whisper PRIVATE whisper log)
+# Keep this library's ggml to itself, so it never mixes with llama.cpp's in the same process.
+target_link_options(d2g_whisper PRIVATE "-Wl,--exclude-libs,ALL")

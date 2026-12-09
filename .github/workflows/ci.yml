@@ -44,12 +44,18 @@ jobs:
       - name: Build Android app (includes the privacy guard)
         run: ./gradlew -p app build
 
-      - name: Check the speech library is in the APK with its JNI functions
+      - name: Check the native libraries are in the APK with their JNI functions
         run: |
           apk=$(ls app/build/outputs/apk/debug/*.apk | head -1)
           unzip -o -q "$apk" 'lib/arm64-v8a/libd2g_whisper.so' -d /tmp/apk
           readelf -Ws --dyn-syms /tmp/apk/lib/arm64-v8a/libd2g_whisper.so | grep -o 'Java_app_dream2gether_android_WhisperNative_[A-Za-z]*' | sort -u | tee /tmp/jni.txt
           test "$(wc -l < /tmp/jni.txt)" -eq 7
+          unzip -o -q "$apk" 'lib/arm64-v8a/libd2g_llama.so' -d /tmp/apk
+          readelf -Ws --dyn-syms /tmp/apk/lib/arm64-v8a/libd2g_llama.so | grep -o 'Java_app_dream2gether_llama_LlamaNative_[A-Za-z]*' | sort -u | tee /tmp/jni-llama.txt
+          test "$(wc -l < /tmp/jni-llama.txt)" -eq 3
+          # Each library keeps its own ggml hidden, so the two never cross-bind at runtime.
+          ! readelf -Ws --dyn-syms /tmp/apk/lib/arm64-v8a/libd2g_llama.so | grep -q ' ggml_init$'
+          ! readelf -Ws --dyn-syms /tmp/apk/lib/arm64-v8a/libd2g_whisper.so | grep -q ' ggml_init$'
 
       - uses: actions/upload-artifact@v4
         with:

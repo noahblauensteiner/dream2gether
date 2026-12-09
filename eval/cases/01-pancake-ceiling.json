@@ -1,0 +1,13 @@
+{
+  "name": "Simple day: two favourites, one chore, one plan",
+  "at": "2026-10-24 22:41",
+  "by": "noah",
+  "members": [{ "id": "noah", "name": "Noah" }, { "id": "sam", "name": "Sam" }],
+  "moments": [
+    { "about": ["pancake"], "date": "2026-10-24", "categories_any": ["food", "silly"], "who": "noah" },
+    { "about": ["lake"], "date": "2026-10-24", "categories_any": ["outdoors", "us", "little-things"], "who": "sam" }
+  ],
+  "max_moments": 4,
+  "avoid": ["laundry", "dryer"],
+  "dreams": [{ "about": ["camping"] }]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Same moment told twice, glossary spelling, a complaint",
+  "at": "2026-10-21 22:30",
+  "by": "sam",
+  "members": [{ "id": "noah", "name": "Noah" }, { "id": "sam", "name": "Sam" }],
+  "glossary_people": ["Grandma Rosi"],
+  "moments": [
+    { "about": ["grandma"], "date": "2026-10-21", "categories_any": ["people"], "who": "sam", "people_any": ["Grandma Rosi"] }
+  ],
+  "max_moments": 1,
+  "avoid": ["meeting"],
+  "dreams": [{ "about": ["visit"] }]
+}

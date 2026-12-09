@@ -14,4 +14,8 @@ dependencies {
     testImplementation(libs.snakeyaml)
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    // EvalSetTest checks the eval set at the repo root.
+    inputs.dir(rootProject.file("eval/cases")).withPropertyName("evalCases")
+}

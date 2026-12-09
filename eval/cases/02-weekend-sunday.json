@@ -1,0 +1,16 @@
+{
+  "name": "Weekend recap on Sunday: weekday references",
+  "at": "2026-10-25 22:10",
+  "by": "sam",
+  "question": "What were your favourite things this weekend?",
+  "members": [{ "id": "noah", "name": "Noah" }, { "id": "sam", "name": "Sam" }],
+  "glossary_people": ["Mila", "Jonas"],
+  "glossary_places": ["farmers' market"],
+  "moments": [
+    { "about": ["chestnut"], "date": "2026-10-24", "categories_any": ["food", "outdoors"] },
+    { "about": ["game"], "date": "2026-10-23", "categories_any": ["people", "silly", "wins"], "people_any": ["Mila", "Jonas"] },
+    { "about": ["sofa"], "date": "2026-10-25", "categories_any": ["cozy", "us", "culture", "little-things"] }
+  ],
+  "max_moments": 4,
+  "avoid": ["dentist"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "After midnight: 'tonight' is still the evening before; a first time",
+  "at": "2026-10-29 00:35",
+  "by": "noah",
+  "members": [{ "id": "noah", "name": "Noah" }, { "id": "sam", "name": "Sam" }],
+  "moments": [
+    { "about": ["skat"], "date": "2026-10-28", "categories_any": ["sport", "adventure"], "who": "noah", "first_time": true }
+  ],
+  "max_moments": 3,
+  "dreams": [{ "about": ["skat"] }]
+}

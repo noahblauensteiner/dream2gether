@@ -2,6 +2,18 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 14:41 UTC · B-009 eval chats ✅
+- B-025 CI green.
+- 5 pretend chats in `eval/cases/` + what good AI should find:
+  1. simple day (pancake, lake, laundry = not moment, camping = dream)
+  2. Sunday weekend recap (Saturday/Friday dates right?)
+  3. after midnight + first time skating
+  4. same moment told twice → one moment, "grandma rosie" → "Grandma Rosi"
+  5. quiet night → don't invent stuff
+- Format check test: every case matches its chat. 89 tests green.
+- All fake. Real chats never go here.
+- Next: B-010 `d2g eval` scores a model on these.
+
 ## 2026-12-09 14:28 UTC · B-025 re-process a night ✅
 - B-024 CI green.
 - `d2g reprocess <night>`: AI picks moments again (new model / new prompt). `--retranscribe` = whisper again too.

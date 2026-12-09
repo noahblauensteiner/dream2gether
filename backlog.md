@@ -34,7 +34,7 @@ are folded in here.
 | B-002 | CI: GitHub Actions builds and tests on every push; a guard fails if audio files appear outside `eval/synthetic/` | Workflow green on the branch | ✅ |
 | B-003 | Core model: Space, Night, Moment, Collection, the categories enum, id generation (`s-…`, `m-…-xxxx`) | Unit tests | ✅ |
 | B-004 | Note files: write and read space, night, moment and collection notes per [formats](docs/session-file-format.md). The parser tolerates Obsidian edits and keeps unknown content. | Round-trip tests, including hand-edited fixtures | ✅ |
-| B-009 | Synthetic eval set: 5 scripted English bedtime chats with expected moments (`eval/`) | Files plus a format check | ⬜ |
+| B-009 | Synthetic eval set: 5 scripted English bedtime chats with expected moments (`eval/`) | Files plus a format check | ✅ |
 | B-010 | `d2g eval`: score extracted moments against expected ones (title, date, categories) | Report printed; test on canned outputs | ⬜ |
 | B-012 | Model bake-off on your Mac: phone-size (~2–4B) vs Mac-size (~12B) LLMs, whisper `small.en` vs `large-v3-turbo`; pick defaults | Results in `eval/RESULTS.md` | ⏸ |
 | B-013 | First look: open a generated space in Obsidian and say if it feels right | Your OK | ⏸ |

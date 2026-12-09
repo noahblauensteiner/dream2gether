@@ -1,0 +1,9 @@
+{
+  "name": "Quiet night: nothing special, don't invent moments",
+  "at": "2026-10-26 23:05",
+  "by": "noah",
+  "members": [{ "id": "noah", "name": "Noah" }, { "id": "sam", "name": "Sam" }],
+  "moments": [],
+  "max_moments": 1,
+  "avoid": ["work", "train"]
+}

@@ -74,8 +74,16 @@ class Demo : CliktCommand(name = "demo") {
     }
 }
 
-fun d2g(openModel: ModelOpener = openLlamaServer): CliktCommand =
-    D2g().subcommands(InitSpace(), Demo(), ProcessTranscript(openModel))
+fun d2g(
+    openModel: ModelOpener = openLlamaServer,
+    openStt: SttOpener = openWhisper,
+    audioTools: AudioTools = Ffmpeg(),
+): CliktCommand = D2g().subcommands(
+    InitSpace(),
+    Demo(),
+    ProcessTranscript(openModel),
+    ProcessAudio(openModel, openStt, audioTools),
+)
 
 fun main(args: Array<String>) = d2g().main(args)
 

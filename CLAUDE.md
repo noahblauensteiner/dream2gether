@@ -23,4 +23,4 @@ Fully on-device couples' favourite-moments recorder. See `docs/`.
 
 ## Build
 - `./gradlew build` (JDK 21). Modules: `core` (shared logic), `cli` (laptop tool `d2g`).
-- Cloud box only: Maven Central rate-limits; `~/.gradle/init.d/mirror.gradle.kts` points at Google's mirror. Not in repo.
+- Cloud box only: if Maven Central answers 429, add a local `~/.gradle/init.d` script pointing at `https://maven-central.storage-download.googleapis.com/maven2/`. Not in repo.

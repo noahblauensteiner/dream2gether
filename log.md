@@ -2,6 +2,23 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 13:37 UTC · B-022 voice memo → moments ✅
+- Cloud box got swapped. Half-done B-022 never pushed = gone. Me redo it. Nothing else lost.
+- `d2g process memo.m4a --by noah`: ffmpeg makes 16 kHz wav (louder for quiet voices) → whisper.cpp → moments.
+- Audio copied into `audio/`, original untouched. Night note plays it, moments get ▶️ time range.
+- Whisper gets your names + glossary as hint, so spelling right.
+- No words heard = night + audio still saved, big AI model never loaded.
+- Checks member + "night already there" before slow transcribing.
+- whisper-cli flags + JSON shape read from whisper.cpp source. Real ffmpeg tested here.
+- 61 tests green.
+- **Try on Mac:**
+  1. `git pull`, `./gradlew :cli:installDist`, `brew install ffmpeg whisper-cpp`
+  2. Get whisper model once (see `cli/README.md`), `export D2G_WHISPER_MODEL=…`
+  3. Record 2 min chat with Voice Memos, share/export `.m4a` to Desktop
+  4. `d2g process ~/Desktop/<memo>.m4a --space ~/dream2gether-space --by noah`
+  5. Obsidian: night plays audio? transcript ok? moments ok?
+- Next: B-023 record on Mac.
+
 ## 2026-10-25 02:04 UTC · B-021 typed chat → moments ✅
 - `d2g process-transcript chat.txt --by noah --at "…"`: local AI reads chat, writes night + moment notes.
 - AI talks to `llama-server` on Mac (127.0.0.1 only). Answer forced into JSON shape.

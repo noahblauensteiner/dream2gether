@@ -67,6 +67,31 @@ d2g process-transcript examples/chats/pretend-saturday.txt \
 - **Same time twice.** The same `--by` and `--at` is the same night, so the second run is
   refused. Pick another time.
 
+## Voice memo → moments
+
+Record a bedtime chat with any voice recorder (phone or Mac), then turn the file into a night
+with its audio, transcript and moments. whisper.cpp transcribes on the Mac's GPU; nothing is
+uploaded.
+
+```sh
+brew install ffmpeg whisper-cpp
+mkdir -p ~/d2g-models
+curl -L -o ~/d2g-models/ggml-large-v3-turbo.bin \
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin   # ~1.6 GB, once
+export D2G_WHISPER_MODEL=~/d2g-models/ggml-large-v3-turbo.bin                            # add to ~/.zshrc
+
+d2g process ~/Desktop/bedtime.m4a --space ~/dream2gether-space --by noah
+```
+
+- **Formats.** Anything ffmpeg reads: `.m4a` from Voice Memos, `.mp3`, `.wav`, ….
+- **Time.** When you talked defaults to the file's time minus its length. Set it with `--at`.
+- **Audio is kept.** The file is copied into the space's `audio/` folder and the original
+  isn't touched. In Obsidian the night note plays it, and each moment shows its time range.
+- **Names.** Whisper gets your names and the glossary from `space.md` as a hint, so it
+  spells them your way.
+- **Smaller or faster.** `ggml-small.en.bin` (~470 MB) is closer to what a phone runs.
+- **Privacy.** Keep real recordings outside this repo folder.
+
 ## Commands
 
 | Command | What it does |
@@ -74,4 +99,5 @@ d2g process-transcript examples/chats/pretend-saturday.txt \
 | `d2g init-space DIR --name … --member id:Name …` | New empty space with the Obsidian starter kit |
 | `d2g demo DIR` | Demo space with a fictional October |
 | `d2g process-transcript FILE --by id [--at …] [--space DIR]` | Typed chat → night note + moment notes |
+| `d2g process FILE --by id [--at …] [--space DIR]` | Recording → night with audio, transcript and moments |
 | `d2g --help` | All commands and options |

@@ -37,10 +37,13 @@ class NightProcessor(
         val question: String?,
         val transcript: List<Segment>,
         val durationS: Int,
-        /** File name in the audio folder; null for typed chats. */
-        val audioFile: String?,
+        /** The recording, copied into the space as-is; null for typed chats. */
+        val audio: Audio?,
         val sttModel: String,
     )
+
+    /** [extension] without the dot, e.g. `m4a`. */
+    class Audio(val extension: String, val bytes: ByteArray)
 
     data class Processed(val night: Night, val moments: List<Moment>, val nightPath: String, val momentPaths: List<String>)
 
@@ -62,10 +65,15 @@ class NightProcessor(
                 question = input.question,
                 transcript = input.transcript,
                 recent = SpaceReader.recentMoments(store, evening),
-                hasAudio = input.audioFile != null,
+                hasAudio = input.audio != null,
             ),
         )
 
+        val audioFile = input.audio?.let { a ->
+            val path = SpaceLayout.audio(id, a.extension.lowercase())
+            store.writeBytes(path, a.bytes)
+            path.substringAfterLast('/')
+        }
         val momentPaths = result.moments.map { m ->
             SpaceLayout.momentNote(m.id).also { store.writeText(it, MomentNote.write(m)) }
         }
@@ -78,7 +86,7 @@ class NightProcessor(
             durationS = input.durationS,
             language = space.language,
             question = input.question,
-            audioFile = input.audioFile,
+            audioFile = audioFile,
             status = NightStatus.EXTRACTED,
             processing = Processing(input.sttModel, llm.name, ExtractionPrompt.VERSION, now()),
             moments = result.moments.map { MomentLink(it.id, "${it.emoji} ${it.title}", it.audioFromMs) },

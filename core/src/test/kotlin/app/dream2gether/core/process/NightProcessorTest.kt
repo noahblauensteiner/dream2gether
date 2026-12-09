@@ -32,7 +32,7 @@ class NightProcessorTest {
         question = "What was your favourite moment today?",
         transcript = TypedChat.parse("Kim: Favourite moment?\nNoah: The ramen!\n"),
         durationS = 10,
-        audioFile = null,
+        audio = null,
         sttModel = "typed",
     )
 

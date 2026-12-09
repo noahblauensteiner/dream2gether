@@ -187,7 +187,7 @@ The model returns JSON. The core turns it into moment notes.
 | Job | Android | Raspberry Pi (V2) |
 |---|---|---|
 | Speech-to-text | whisper.cpp via JNI, `small.en` / `base.en` | whisper.cpp, same model or larger |
-| LLM | [LiteRT-LM](https://developers.googleblog.com/blazing-fast-on-device-genai-with-litert-lm/) with a small Gemma model (e.g. Gemma 4 E2B / E4B). It supports constrained decoding and is light on memory. llama.cpp is the fallback. | llama.cpp with a GGUF model. A Pi 5 with 16 GB can run a bigger model overnight. |
+| LLM | llama.cpp (built into the app) with a small GGUF model (e.g. Gemma 3 1B, or 4B on 8 GB+ phones). A JSON-schema grammar forces the output shape, so the same moment-picking code runs as on the Mac. | llama.cpp with a GGUF model. A Pi 5 with 16 GB can run a bigger model overnight. |
 
 - **Swappable.** Both engines sit behind interfaces in the core (`SpeechToText`,
   `LanguageModel`), so the laptop test decides the actual pick.

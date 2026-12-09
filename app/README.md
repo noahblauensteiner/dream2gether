@@ -17,16 +17,17 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
 - **Nights.** Under the button is every night in the space, newest first, with its moments and
   a ▶ to play the recording. The list is rebuilt from the folder each time the app comes back
   to the screen, so nights copied over from the Mac show up.
-- **Models.** Tap **Models**, then **Add model**, and pick a whisper.cpp `ggml-….bin` you
-  copied onto the phone (from the Mac's `~/d2g-models`, for example). It's checked, then copied
-  into the app's own storage, never into the space. The app picks the biggest one your phone's
-  memory can take.
+- **Models.** Tap **Models**, then **Add model**, and pick a file you copied onto the phone
+  (from the Mac's `~/d2g-models`, for example): a whisper.cpp `ggml-….bin` for speech, and a
+  llama.cpp `….gguf` for picking moments (e.g. `gemma-3-1b-it-Q4_K_M.gguf`, ~0.8 GB; the 4B
+  one needs a phone with 8 GB+). Each is checked by its header, then copied into the app's own
+  storage, never into the space. Per kind, the app uses the biggest one your phone's memory can
+  take.
 - **Transcribe.** A recorded night shows **Transcribe**. Tapping it decodes the recording and
   runs whisper.cpp on the phone; the transcript goes into the night note
   (`status: transcribed`). Keep the app open while it runs (overnight processing comes with
-  B-204). Picking the moments on the phone comes with B-203; until then, copy the space to the
-  Mac and run `d2g reprocess <night>`. For now, copy the space to the Mac
-  and run `d2g reprocess <night> --retranscribe`.
+  B-204). Picking the moments on the phone comes with B-203c; until then, copy the space to the
+  Mac and run `d2g reprocess <night>`.
 
 **Privacy, enforced at build time**
 

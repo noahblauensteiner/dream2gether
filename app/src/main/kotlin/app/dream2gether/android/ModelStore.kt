@@ -25,6 +25,9 @@ class ModelStore(private val context: Context) {
     /** The speech model to use on this phone, or null if none is installed. */
     fun speech(): File? = Models.pickSpeech(installed(), ramGb())?.let(::file)
 
+    /** The language model (picks moments) to use on this phone, or null if none is installed. */
+    fun language(): File? = Models.pickLanguage(installed(), ramGb())?.let(::file)
+
     /** Copies a picked file in, after checking it's a model. Call off the main thread. */
     fun import(uri: Uri, onProgress: (copied: Long, total: Long) -> Unit): InstalledModel {
         val (name, size) = nameAndSize(uri)

@@ -27,6 +27,24 @@ class ModelsTest {
     }
 
     @Test
+    fun `checks the gguf header for language models`() {
+        assertEquals(ModelKind.LANGUAGE, Models.check("gemma-3-1b-it-Q4_K_M.gguf", "GGUF\u0003\u0000".encodeToByteArray()))
+        assertContains(assertFailsWith<Models.Rejected> { Models.check("gemma.gguf", ggml) }.message!!, "llama.cpp model")
+        assertNull(Models.kindOf("gemma.litertlm"))
+    }
+
+    @Test
+    fun `picks the biggest language model the phone can take`() {
+        val small = InstalledModel("gemma-3-1b-it-Q4_K_M.gguf", ModelKind.LANGUAGE, 806_000_000)
+        val big = InstalledModel("gemma-3-4b-it-Q4_K_M.gguf", ModelKind.LANGUAGE, 2_490_000_000)
+        val speech = InstalledModel("ggml-base.en.bin", ModelKind.SPEECH, 142_000_000)
+        assertEquals(big, Models.pickLanguage(listOf(small, big, speech), ramGb = 12))
+        assertEquals(small, Models.pickLanguage(listOf(small, big, speech), ramGb = 6))
+        assertEquals(small, Models.pickLanguage(listOf(small, big), ramGb = 3), "nothing fits: smallest")
+        assertNull(Models.pickLanguage(listOf(speech), ramGb = 12))
+    }
+
+    @Test
     fun `picks the biggest speech model the phone can take`() {
         val base = InstalledModel("ggml-base.en.bin", ModelKind.SPEECH, 142_000_000)
         val small = InstalledModel("ggml-small.en.bin", ModelKind.SPEECH, 466_000_000)

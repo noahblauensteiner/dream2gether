@@ -2,7 +2,7 @@ package app.dream2gether.core.llm
 
 import kotlinx.serialization.json.JsonObject
 
-/** A local language model. Implementations: llama.cpp on the Mac and Pi, LiteRT-LM on Android. */
+/** A local language model. Implementations: llama.cpp everywhere (llama-server on the Mac and Pi, JNI on Android). */
 interface LanguageModel {
     /** Recorded in night notes, so we know what produced a result. */
     val name: String

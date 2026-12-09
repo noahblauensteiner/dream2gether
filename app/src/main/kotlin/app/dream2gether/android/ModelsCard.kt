@@ -28,15 +28,18 @@ private val Soft = Color(0xFFD9D6E8)
 
 /** Installed models and "Add model". Stateless, so UI tests can drive it. */
 @Composable
-fun ModelsList(models: List<InstalledModel>, inUse: String?, busy: String?, onAdd: () -> Unit, onRemove: (InstalledModel) -> Unit) {
+fun ModelsList(models: List<InstalledModel>, inUse: Set<String>, busy: String?, onAdd: () -> Unit, onRemove: (InstalledModel) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (models.isEmpty()) {
-            Text("No speech model yet. Copy a ggml-….bin onto the phone (e.g. from the Mac), then add it.", color = Soft.copy(alpha = 0.7f), fontSize = 13.sp)
+        if (models.none { it.kind == ModelKind.SPEECH }) {
+            Text("No speech model yet: copy a ggml-….bin onto the phone (e.g. from the Mac), then add it.", color = Soft.copy(alpha = 0.7f), fontSize = 13.sp)
+        }
+        if (models.none { it.kind == ModelKind.LANGUAGE }) {
+            Text("No moment-picking model yet: add a ….gguf, e.g. gemma-3-1b-it-Q4_K_M.gguf.", color = Soft.copy(alpha = 0.7f), fontSize = 13.sp)
         }
         models.forEach { m ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 val label = m.known?.label ?: m.file
-                val mark = if (m.file == inUse) " ✓ in use" else ""
+                val mark = if (m.file in inUse) " ✓ in use" else ""
                 val kind = if (m.kind == ModelKind.SPEECH) "🎙️" else "🧠"
                 Text("$kind $label · ${m.sizeBytes / 1_000_000} MB$mark", color = Soft, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = { onRemove(m) }) { Text("Remove", fontSize = 12.sp) }
@@ -77,7 +80,7 @@ fun ModelsCard() {
 
     ModelsList(
         models = models,
-        inUse = store.speech()?.name,
+        inUse = setOfNotNull(store.speech()?.name, store.language()?.name),
         busy = busy,
         onAdd = { picker.launch(arrayOf("*/*")) },
         onRemove = { m -> store.remove(m); models = store.installed() },

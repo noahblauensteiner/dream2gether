@@ -2,6 +2,16 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:16 UTC · B-203b phone takes moment-picking model ✅ (+ B-205)
+
+- Models → Add model now takes `….gguf` too (llama.cpp). Header must say `GGUF`, else rejected.
+- Known phone sizes: Gemma 3 1B (~0.8 GB, 4 GB RAM), Gemma 3 4B (~2.5 GB, 8 GB RAM).
+- One rule, both kinds: biggest model that fits phone RAM, else smallest. B-205 done with it.
+- Card shows ✓ on speech + moment model in use. Says what's missing.
+- `.litertlm` dropped: our engine is llama.cpp.
+- Tests: core/cli 122 green. App tests run on CI.
+- Next: B-203c "Pick moments" button on a transcribed night.
+
 ## 2026-12-09 18:01 UTC · B-203a llama.cpp inside the app ✅
 - B-201c CI green.
 - B-203 cut in 3: B-203a engine, B-203b model import, B-203c "Pick moments" button.

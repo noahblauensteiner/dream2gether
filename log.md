@@ -2,6 +2,15 @@
 
 Pilot log. Newest on top. Caveman talk. Times in UTC.
 
+## 2026-12-09 18:44 UTC · B-307 share a moment as a card ✅
+
+- Moment screen: **📤 Share as a card** → picture 1080×1350 (emoji, title, date, story, first photo) + text.
+- System share sheet. Leaves phone only if you pick an app. File in app cache, old ones wiped.
+- 🙈 private: no share button. Comments + transcript never on card. `==marks==` removed.
+- FileProvider: only `cache/share/` folder exposed. No new permission.
+- Tests: core/cli 144 green (+2). App share-button test on CI.
+- Next: B-308 merge two moments.
+
 ## 2026-12-09 18:42 UTC · B-306 sync conflicts ✅
 
 - Both phones change same note before sync → Syncthing makes `x.sync-conflict-…md` copy.

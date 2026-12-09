@@ -101,6 +101,18 @@ class MomentViewTest {
     }
 
     @Test
+    fun shares_a_card_unless_private() {
+        var shared = 0
+        var moment by mutableStateOf(ramen)
+        compose.setContent { MomentView(moment, onStar = {}, onPrivate = {}, onSave = { _, _, _ -> }, onComment = {}, onShare = { shared++ }) }
+        compose.onNodeWithText("📤 Share as a card").performScrollTo().performClick()
+        assertEquals(1, shared)
+        moment = ramen.copy(private = true)
+        compose.onNodeWithText("Private: stays in the space, never in recaps, exports or shares.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("📤 Share as a card").assertDoesNotExist()
+    }
+
+    @Test
     fun save_is_enabled_once_something_changed() {
         var saved: Triple<String, String, String>? = null
         compose.setContent { MomentView(ramen, onStar = {}, onPrivate = {}, onSave = { t, e, s -> saved = Triple(t, e, s) }, onComment = {}) }

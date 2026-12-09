@@ -38,7 +38,10 @@ V1 Android app (Kotlin + Jetpack Compose). It's its own Gradle build and pulls i
   opens the system photo picker (no photo permission needed); each photo is re-encoded as a
   JPEG of at most 2048 px, without its EXIF data (so no GPS), and copied into `photos/` next to
   the moment, where Obsidian shows it too. Under **📚 Add to…**, tap a collection to put the
-  moment in (✓) or take it out, or type a name to make a new album.
+  moment in (✓) or take it out, or type a name to make a new album. **📤 Share as a card** makes
+  a picture of the moment (emoji, title, date, story, its first photo) and opens the share
+  sheet with it and a text version; nothing leaves the phone unless you pick an app there.
+  🙈 private moments can't be shared. Comments and the transcript never go on the card.
 - **Collections.** The **Collections** button lists albums, projects and artworks. Open one to
   move moments ↑ ↓ or take them out (✕); the order is the order of the `![[…]]` lines in the
   note, so it's the same in Obsidian. Boards (`.canvas`) are listed too: **Open in Obsidian**

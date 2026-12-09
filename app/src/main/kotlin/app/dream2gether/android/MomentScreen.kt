@@ -54,6 +54,7 @@ import app.dream2gether.core.space.HearIt
 import app.dream2gether.core.space.Highlight
 import app.dream2gether.core.space.MomentEdits
 import app.dream2gether.core.space.SpaceLayout
+import app.dream2gether.core.space.ShareCard
 import app.dream2gether.core.space.SpaceReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -157,6 +158,22 @@ fun ColumnScope.MomentScreen(session: SpaceSession, id: MomentId, me: String, on
         thumbs = thumbs,
         onAddPhotos = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         onRemovePhoto = { name -> change { it.removePhoto(id, name) } },
+        onShare = {
+            scope.launch {
+                problem = null
+                runCatching {
+                    val m = moment ?: return@runCatching
+                    val card = ShareCard.of(m)
+                    val file = withContext(Dispatchers.IO) {
+                        val photo = m.photos.firstNotNullOfOrNull { name ->
+                            SpaceLayout.photoPath(name)?.let(session::uriOf)?.let { PhotoImport.load(context, it, 1080) }
+                        }
+                        ShareCardImage.render(context, m.id.value, card, photo)
+                    }
+                    ShareCardImage.share(context, file, card)
+                }.onFailure { e -> problem = e.message ?: e.toString() }
+            }
+        },
         hearIt = hear?.second?.label,
         hearing = hearing,
         onHear = {
@@ -183,6 +200,7 @@ fun MomentView(
     hearIt: String? = null,
     hearing: Boolean = false,
     onHear: () -> Unit = {},
+    onShare: () -> Unit = {},
     collections: List<Pair<String, String>> = emptyList(),
     inCollections: Set<String> = emptySet(),
     onToggleCollection: (String) -> Unit = {},
@@ -211,7 +229,8 @@ fun MomentView(
             OutlinedButton(onClick = { onStar(!moment.star) }) { Text(if (moment.star) "⭐ Starred" else "☆ Star") }
             OutlinedButton(onClick = { onPrivate(!moment.private) }) { Text(if (moment.private) "🙈 Private" else "👀 Shared") }
         }
-        if (moment.private) Text("Private: stays in the space, never in recaps or exports.", color = Soft.copy(alpha = 0.6f), fontSize = 12.sp)
+        if (moment.private) Text("Private: stays in the space, never in recaps, exports or shares.", color = Soft.copy(alpha = 0.6f), fontSize = 12.sp)
+        else TextButton(onClick = onShare) { Text("📤 Share as a card") }
         hearIt?.let {
             Spacer(Modifier.height(4.dp))
             OutlinedButton(onClick = onHear) { Text(if (hearing) "■ Stop" else "▶️ Hear it · $it") }

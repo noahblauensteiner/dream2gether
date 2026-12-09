@@ -26,6 +26,9 @@ object PhotoImport {
         }
     }
 
+    /** A bitmap at most [side] px, e.g. for the share card, or null if it can't be read. */
+    fun load(context: Context, uri: Uri, side: Int): Bitmap? = runCatching { decode(context, uri, side) }.getOrNull()
+
     /** A small version for the moment screen, or null if it can't be read. */
     fun thumbnail(context: Context, uri: Uri, side: Int = 320): ImageBitmap? =
         runCatching { decode(context, uri, side).asImageBitmap() }.getOrNull()
